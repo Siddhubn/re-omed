@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { createVideo } from '../src/index.js';
+import { ffmpegPath } from '../src/media.js';
+import { record } from '../src/record.js';
+const exec = promisify(execFile);
+const load = async () => {
+  const w = JSON.parse(await readFile(new URL('../examples/ticket.json', import.meta.url), 'utf8'));
+  w.url = new URL('../examples/tickets.html', import.meta.url).href;
+  return w;
+};
+
+test('recorder captures real interactions and replaces passwords with placeholders', { timeout: 30000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 're-omed-record-test-'));
+  try {
+    const output = join(root, 'recording.json');
+    await record((await load()).url, output, { headless: true, onReady: async ({ page, browser }) => {
+      await page.locator('#new-ticket').click();
+      await page.locator('#ticket-title').fill('Recorded ticket');
+      await page.locator('#description').fill('Recorded description');
+      await page.locator('#create-ticket').click();
+      await page.locator('#status').selectOption('In progress');
+      await page.locator('#save-status').click();
+      await page.evaluate(() => {
+        const input = document.createElement('input');
+        input.type = 'password'; input.id = 'test-password'; document.body.append(input);
+      });
+      await page.locator('#test-password').fill('never-store-this-secret');
+      // Round trip through the binding so all prior input events are delivered.
+      await page.evaluate(() => window.__reOmedRecord({ action: 'screenshot', narration: 'Finished.' }));
+      await browser.close();
+    } });
+    const text = await readFile(output, 'utf8');
+    const workflow = JSON.parse(text);
+    assert.ok(!text.includes('never-store-this-secret'));
+    assert.deepEqual(workflow.mask, ['#test-password']);
+    assert.ok(workflow.steps.some(s => s.value === '${RE_OMED_PASSWORD}'));
+    assert.deepEqual(workflow.steps.slice(0, 6).map(s => s.action), ['click', 'fill', 'fill', 'click', 'select', 'click']);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('ticket workflow renders decodable video, narration and all subtitle cues; cleans intermediates', { timeout: 120000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 're-omed-e2e-'));
+  try {
+    const workflow = await load();
+    const result = await createVideo(workflow, { output: join(root, 'demo.mp4'), tempRoot: root });
+    assert.equal(result.steps, 7);
+    assert.ok(result.duration > 15);
+    assert.ok((await stat(result.video)).size > 50000);
+    assert.deepEqual((await readdir(root)).sort(), ['demo.mp4', 'demo.srt']);
+    const { stderr } = await exec(ffmpegPath(), ['-hide_banner', '-i', result.video, '-map', '0:v', '-map', '0:a', '-f', 'null', '-']);
+    assert.match(stderr, /Video: h264/);
+    assert.match(stderr, /Audio: aac/);
+    assert.match(stderr, /Subtitle: mov_text/);
+    const { stdout } = await exec(ffmpegPath(), ['-v', 'error', '-i', result.video, '-map', '0:s:0', '-f', 'srt', '-']);
+    for (const step of workflow.steps) assert.ok(stdout.includes(step.narration));
+    assert.equal((await readFile(result.subtitles, 'utf8')).match(/-->/g).length, 7);
+    await assert.rejects(createVideo(workflow, { output: result.video }), /EEXIST/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('selector failure removes screenshots, audio and partial deliverables', { timeout: 30000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 're-omed-failure-'));
+  try {
+    const workflow = await load();
+    workflow.steps = [workflow.steps[0], { action: 'click', selector: '#missing', narration: 'Missing.' }];
+    await assert.rejects(createVideo(workflow, { output: join(root, 'failed.mp4'), tempRoot: root, timeout: 500 }), /Step 2/);
+    assert.deepEqual(await readdir(root), []);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('existing captions are preserved and video reservation is rolled back', async () => {
+  const root = await mkdtemp(join(tmpdir(), 're-omed-existing-'));
+  try {
+    await writeFile(join(root, 'demo.srt'), 'existing captions');
+    await assert.rejects(createVideo(await load(), { output: join(root, 'demo.mp4') }), /EEXIST/);
+    assert.deepEqual(await readdir(root), ['demo.srt']);
+    assert.equal(await readFile(join(root, 'demo.srt'), 'utf8'), 'existing captions');
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

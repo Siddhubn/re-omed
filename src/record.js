@@ -3,9 +3,9 @@ import { writeFile } from 'node:fs/promises';
 import { validateWorkflow } from './workflow.js';
 
 /** Record ordinary main-frame forms. Review the workflow before replaying it. */
-export async function record(url, output, { storageState } = {}) {
+export async function record(url, output, { storageState, headless = false, onReady } = {}) {
   const workflow = { title: 'My walkthrough', url, mask: [], steps: [] };
-  const browser = await chromium.launch({ headless: false });
+  const browser = await chromium.launch({ headless });
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 },
       ...(storageState ? { storageState } : {}) });
@@ -55,7 +55,9 @@ export async function record(url, output, { storageState } = {}) {
     const page = await context.newPage();
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     console.log('Perform the task in this browser. Close the browser window when finished. Recording performs real actions.');
-    await new Promise(resolve => browser.once('disconnected', resolve));
+    const disconnected = new Promise(resolve => browser.once('disconnected', resolve));
+    await onReady?.({ page, browser });
+    await disconnected;
     workflow.steps.push({ action: 'screenshot', narration: 'Here is the completed result.' });
     await writeFile(output, JSON.stringify(validateWorkflow(workflow), null, 2) + '\n', { flag: 'wx', mode: 0o600 });
     return output;
