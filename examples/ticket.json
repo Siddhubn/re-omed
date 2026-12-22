@@ -1,0 +1,13 @@
+{
+  "title": "Create a ticket and update its status",
+  "url": "http://localhost:3000",
+  "steps": [
+    { "action": "click", "selector": "#new-ticket", "narration": "To create a support ticket, click New ticket.", "expect": "#ticket-title" },
+    { "action": "fill", "selector": "#ticket-title", "value": "Update the welcome page", "narration": "Enter a short title describing your request." },
+    { "action": "fill", "selector": "#description", "value": "Please add our new office hours.", "narration": "Add the details your team needs to resolve the request." },
+    { "action": "click", "selector": "#create-ticket", "narration": "Click Create ticket to save your request.", "expect": "#status" },
+    { "action": "select", "selector": "#status", "value": "In progress", "narration": "To update the status, select In progress." },
+    { "action": "click", "selector": "#save-status", "narration": "Click Save status to confirm the change.", "expect": "#success" },
+    { "action": "screenshot", "narration": "The ticket is now in progress. Your team can see the updated status." }
+  ]
+}

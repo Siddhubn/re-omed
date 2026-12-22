@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>re-omed · Ticket desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#172037;font:18px system-ui,sans-serif}header{background:#172037;color:white;padding:22px 48px;display:flex;justify-content:space-between}header span{color:#a6b4d0;font-size:15px}main{max-width:960px;margin:48px auto}h1{font-size:38px;margin-bottom:8px}p{color:#61708a;line-height:1.6}section{background:white;border:1px solid #dce2ee;border-radius:18px;padding:30px;margin-top:25px;box-shadow:0 12px 30px #17203708}button{background:#4f46e5;color:white;border:0;border-radius:9px;padding:13px 22px;font:600 17px system-ui;cursor:pointer}label{display:block;margin:18px 0 8px;font-weight:600}input,textarea,select{width:100%;padding:12px;font:17px system-ui;border:1px solid #bac4d8;border-radius:8px}textarea{height:90px}form button{margin-top:20px}#success{padding:16px;border-radius:8px;background:#dcfce7;color:#166534;margin-top:20px}.badge{font-size:13px;letter-spacing:2px;color:#4f46e5;font-weight:700}[hidden]{display:none!important}
+</style>
+<header><strong>re-omed / Ticket desk</strong><span>Local demonstration · no account required</span></header>
+<main><div class="badge">TEAM WORKSPACE</div><h1>Good work starts with a clear request.</h1><p>Create a ticket, share the details, and keep everyone up to date.</p>
+<button id="new-ticket">New ticket</button>
+<section id="empty"><h2>Your queue is clear</h2><p>New requests will appear here. Create your first ticket to get started.</p></section>
+<section id="editor" hidden><h2>Create a ticket</h2><form id="form"><label for="ticket-title">Title</label><input id="ticket-title" required><label for="description">Description</label><textarea id="description"></textarea><button id="create-ticket">Create ticket</button></form></section>
+<section id="ticket" hidden><div class="badge">TICKET #1001</div><h2 id="saved-title"></h2><p id="saved-description"></p><label for="status">Status</label><select id="status"><option>Open</option><option>In progress</option><option>Resolved</option></select><p><button id="save-status">Save status</button></p><div id="success" role="status" hidden></div></section></main>
+<script>
+const $=id=>document.getElementById(id);
+$('new-ticket').onclick=()=>{$('empty').hidden=true;$('editor').hidden=false;$('ticket').hidden=true;};
+$('form').onsubmit=e=>{e.preventDefault();$('saved-title').textContent=$('ticket-title').value;$('saved-description').textContent=$('description').value;$('editor').hidden=true;$('ticket').hidden=false;};
+$('save-status').onclick=()=>{$('success').textContent='Status updated: '+$('status').value;$('success').hidden=false;};
+</script></html>
