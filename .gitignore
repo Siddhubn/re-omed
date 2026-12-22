@@ -1,0 +1,9 @@
+node_modules/
+*.mp4
+*.wav
+*.srt
+*.tgz
+.env*
+auth.json
+test-results/
+.re-omed-*/

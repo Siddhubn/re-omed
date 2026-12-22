@@ -1,0 +1,14 @@
+{
+  "name": "re-omed",
+  "version": "0.1.0",
+  "description": "Turn browser workflows into narrated videos, locally and without subscriptions.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "engines": { "node": ">=22" },
+  "bin": { "re-omed": "src/cli.js" },
+  "exports": "./src/index.js",
+  "files": ["src", "examples", "README.md", "LICENSE", "THIRD_PARTY.md"],
+  "scripts": { "test": "node --test test/*.test.js", "test:e2e": "node --test test/e2e.js" },
+  "dependencies": { "espeak-ng": "1.0.2", "ffmpeg-static": "5.3.0", "playwright": "^1.58.0" },
+  "repository": { "type": "git", "url": "https://github.com/Siddhubn/re-omed.git" }
+}
