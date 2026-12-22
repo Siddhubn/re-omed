@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdtemp, rm, mkdir, writeFile, copyFile, link, unlink } from 'node:fs/promises';
+import { mkdtemp, rm, mkdir, writeFile, copyFile, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { validateWorkflow, subtitles } from './workflow.js';

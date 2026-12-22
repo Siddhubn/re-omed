@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { readFile, writeFile, copyFile } from 'node:fs/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { readFile, copyFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { constants } from 'node:fs';
 import { createVideo, validateWorkflow } from './index.js';
-import { run, ffmpegPath, narrate } from './media.js';
+import { run } from './media.js';
 import { record } from './record.js';
 import { plan } from './plan.js';
 
@@ -34,7 +33,7 @@ try {
   const [command, file] = positionals;
   if (values.help || !command || command === 'help') console.log(help);
   else if (command === 'setup') {
-    await run(process.execPath, [fileURLToPath(import.meta.resolve('playwright/cli')), 'install', 'chromium']);
+    await run(process.execPath, [fileURLToPath(new URL('./cli.js', import.meta.resolve('playwright/package.json'))), 'install', 'chromium']);
     console.log('Chromium is ready. Try re-omed demo.');
   } else if (command === 'init') {
     await copyFile(new URL('../examples/ticket.json', import.meta.url), values.output || 'workflow.json', constants.COPYFILE_EXCL);
