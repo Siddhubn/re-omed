@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible problem with recording or rendering.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Use fictional data. Never include API keys, auth.json, passwords, or private screenshots. Report vulnerabilities through SECURITY.md."
+  - type: input
+    id: version
+    attributes:
+      label: Package and Node versions
+      placeholder: "re-omed 0.1.1, Node 22.x"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and architecture
+      placeholder: "Ubuntu 24.04 x64"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the command and a minimal workflow with fictional values.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted error output
+      render: text

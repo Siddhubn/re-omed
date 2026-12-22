@@ -1,8 +1,16 @@
 # re-omed
 
-**Turn a browser task into a narrated walkthrough video. Locally.**
+[![re-omed — Your application's UI. A walkthrough anyone can follow.](docs/assets/social.svg)](https://siddhubn.github.io/re-omed/)
 
-Record yourself creating a ticket, updating its status, or using another web application. Review the generated workflow, then replay it to produce an MP4 with highlighted targets, spoken instructions, and synchronized subtitles. You can also write workflows directly or import the JavaScript API.
+**Turn your web application’s UI into narrated walkthrough videos. Locally.**
+
+[Website](https://siddhubn.github.io/re-omed/) · [Releases](https://github.com/Siddhubn/re-omed/releases) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+[![Tests](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml)
+[![Pages](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml)
+[![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-red)](LICENSE)
+
+Record a workflow in your own web application: update a profile, manage inventory, publish content, configure a dashboard, or create a ticket. The engine uses browser UI selectors and contains no ticket-specific automation. The ticket app is only a bundled example, alongside an independent profile-settings demo. Review the generated workflow, then replay it to produce an MP4 with highlighted targets, spoken instructions, and synchronized subtitles. You can also write workflows directly or import the JavaScript API.
 
 No subscription, account, API key, hosted rendering, or free-tier service is required. Playwright captures the browser, bundled eSpeak-NG generates speech, and FFmpeg assembles the video. Gemini is an optional draft-writing helper, never a rendering dependency.
 
@@ -11,14 +19,16 @@ No subscription, account, API key, hosted rendering, or free-tier service is req
 Requires Node.js 22 or newer and a supported desktop operating system.
 
 ```sh
-npm install -g github:Siddhubn/re-omed#v0.1.0
+npm install -g github:Siddhubn/re-omed#v0.1.1
 re-omed setup
 re-omed demo
 ```
 
 Open `demo.mp4` in a video player such as VLC. It contains a complete ticket-creation and status-update tutorial. Enable the subtitle track if your player does not enable it automatically. `demo.srt` is also provided for editing or uploading captions separately.
 
-The package is installable from GitHub; **it is not yet published to the npm registry**, so plain `npm install re-omed` is not the installation command for this release. Git must be available for the GitHub install. Alternatively, install the `.tgz` from the GitHub release with `npm install -g ./re-omed-0.1.0.tgz`.
+The package is installable from GitHub; **it is not yet published to the npm registry**, so plain `npm install re-omed` is not the installation command for this release. Git must be available for the GitHub install. Alternatively, install the `.tgz` from the GitHub release with `npm install -g ./re-omed-0.1.1.tgz`.
+
+Try a completely different interface with `re-omed demo --example profile -o profile.mp4`. Both demonstrations run through the same general-purpose engine. This release supports web applications with the interactions listed below; it does not automate native desktop or mobile apps.
 
 ## Make your own walkthrough
 
@@ -77,7 +87,7 @@ Use Playwright selectors such as `#save`, `[data-testid="save"]`, or `role=butto
 ## Use as a dependency
 
 ```sh
-npm install github:Siddhubn/re-omed#v0.1.0
+npm install github:Siddhubn/re-omed#v0.1.1
 npx re-omed setup
 ```
 
@@ -137,10 +147,11 @@ npm ci
 node src/cli.js setup
 npm test
 npm run test:e2e
+npm run test:site
 npm pack
 ```
 
-Unit tests cover workflow validation, subtitle timing, local speech, and the mocked planner. Integration tests run the real ticket workflow, decode its media streams, extract and check every subtitle cue, and verify cleanup on success and failure. No cloud credentials are used by tests. See [CONTRIBUTING.md](CONTRIBUTING.md) and [ROADMAP.md](ROADMAP.md).
+Unit tests cover workflow validation, subtitle timing, local speech, and the mocked planner. Integration tests run independent ticket and profile-settings workflows, decode its media streams, extract and check every subtitle cue, and verify cleanup on success and failure. No cloud credentials are used by tests. Website checks cover responsive layouts, copy buttons, local assets, and video captions. See [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [RELEASING.md](RELEASING.md).
 
 ## License
 

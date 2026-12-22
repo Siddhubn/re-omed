@@ -1,0 +1,11 @@
+name: Usage question
+description: Ask for help using re-omed with your web application.
+title: "[Question]: "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: How can we help?
+      description: Explain your goal, what you tried, and your platform. Do not include secrets.
+    validations:
+      required: true

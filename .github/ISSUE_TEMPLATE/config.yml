@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation and troubleshooting
+    url: https://github.com/Siddhubn/re-omed/blob/main/SUPPORT.md
+    about: Read setup instructions and common solutions.
+  - name: Report a security vulnerability privately
+    url: https://github.com/Siddhubn/re-omed/security/advisories/new
+    about: Please do not disclose vulnerabilities in public issues.
