@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>re-omed — Your application's UI. A walkthrough anyone can follow.</title>
+  <meta name="description" content="An open-source tool that turns web application workflows into narrated videos with highlighted controls and subtitles. Record, review, and render locally. No API key required.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/re-omed/">
+  <meta property="og:title" content="re-omed — Turn web workflows into narrated videos">
+  <meta property="og:description" content="Record your application's UI. Add local narration and subtitles. Share a walkthrough. Open source, with no hosted rendering or API key required.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/re-omed/">
+  <meta property="og:image" content="https://siddhubn.github.io/re-omed/assets/social.svg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="#content">re-omed<span class="brand-dot">.</span></a>
+    <nav class="site-nav" aria-label="Sections"><ul>
+      <li><a href="#what">What it is</a></li><li><a href="#used">Where it's used</a></li>
+      <li><a href="#run">Get started</a></li><li><a href="#demo">Demo</a></li>
+      <li><a href="#stack">Tech stack</a></li><li><a href="#future">Future scope</a></li>
+    </ul></nav>
+  </div></header>
+  <main>
+    <section class="hero" aria-labelledby="content"><div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">Open source · Local first · v0.1.1</p>
+        <h1 id="content" tabindex="-1">re-omed</h1>
+        <p class="hero-statement">Your application's UI.<br>A walkthrough anyone can follow.</p>
+        <p class="tagline">Turn web workflows into videos with highlighted controls, spoken instructions, and subtitles. Record the task. Review the steps. Render on your machine.</p>
+        <ul class="badges" aria-label="Product features"><li>Node.js 22+</li><li>No API key required</li><li>GPL-3.0-or-later</li></ul>
+        <div class="hero-actions"><a class="btn btn-live" href="#run">Create your first video <span aria-hidden="true">↗</span></a><a class="btn btn-github" href="https://github.com/Siddhubn/re-omed">View on GitHub</a></div>
+      </div>
+      <aside class="hero-aside" aria-label="At a glance">
+        <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true"><rect x="15" y="30" width="130" height="100" rx="4" stroke="white" stroke-width="2"/><path d="M15 49h130" stroke="white" stroke-width="2"/><circle cx="26" cy="40" r="3" fill="#e10600"/><circle cx="37" cy="40" r="3" fill="white"/><path d="m65 66 36 23-36 23V66Z" fill="#e10600"/><path d="M45 140h70" stroke="#e10600" stroke-width="3"/></svg>
+        <dl class="aside-facts"><div><dt>Input</dt><dd>A workflow in your web application</dd></div><div><dt>Output</dt><dd>Narrated MP4 + timed subtitles</dd></div><div><dt>Runs on</dt><dd>Your machine. Your application.</dd></div><div><dt>Required cloud services</dt><dd>None</dd></div></dl>
+      </aside>
+    </div></section>
+
+    <section class="section" id="what" aria-labelledby="what-heading"><div class="wrap">
+      <div class="section-head"><p class="section-index">01</p><h2 id="what-heading">Show how it works.</h2></div>
+      <div class="prose"><p>re-omed is a general-purpose walkthrough generator for web applications. It works through the application's visible UI using browser selectors. It does not need access to your source code or a product-specific integration.</p><p>Show someone how to update a profile, publish an article, configure a dashboard, manage an inventory, or create a ticket. The ticket application included in the package is just one demonstration.</p></div>
+      <div class="card-grid">
+        <article class="card"><p class="card-number">01 / RECORD</p><h3>Do the task once</h3><p>Open your application in the recorder. Click buttons, fill fields, and choose options. Save an editable workflow when you close the browser.</p></article>
+        <article class="card"><p class="card-number">02 / REVIEW</p><h3>Make the instructions yours</h3><p>Edit the narration, check selectors, and mask private information. Add waits for your application's asynchronous updates.</p></article>
+        <article class="card"><p class="card-number">03 / RENDER</p><h3>Get a shareable video</h3><p>Replay the workflow to capture highlighted screenshots. Local speech and FFmpeg create the video, then remove temporary captures.</p></article>
+      </div>
+    </div></section>
+
+    <section class="section" id="used" aria-labelledby="used-heading"><div class="wrap">
+      <div class="section-head"><p class="section-index">02</p><h2 id="used-heading">Built around your workflow.</h2></div>
+      <div class="split-grid">
+        <article class="card"><h3>Product onboarding</h3><p>Explain account settings, first-run setup, and everyday actions using the actual interface people will see.</p></article>
+        <article class="card"><h3>Help centers & support</h3><p>Create a repeatable visual answer to a common question. Update the workflow when your interface changes.</p></article>
+        <article class="card"><h3>Internal tools & operations</h3><p>Document an admin panel, a reporting dashboard, or an inventory workflow on a local or authenticated web application.</p></article>
+        <article class="card"><h3>Developer documentation</h3><p>Use the JavaScript API from your own tooling. Keep reviewable workflows beside the application they describe.</p></article>
+      </div>
+      <div class="notice"><strong>A clear V1 boundary.</strong> Works with supported web UI controls: buttons, links, text inputs, native selects, and key presses. Native desktop/mobile apps, popups, iframes, uploads, and complex canvas controls are outside the current recorder's scope. Recording and replay perform real actions; use resettable demonstration data.</div>
+    </div></section>
+
+    <section class="section" id="run" aria-labelledby="run-heading"><div class="wrap">
+      <div class="section-head"><p class="section-index">03</p><h2 id="run-heading">From install to first walkthrough.</h2></div>
+      <div class="prose"><p>Start with Node.js 22 or newer. Install from GitHub or the <a href="https://github.com/Siddhubn/re-omed/releases/latest">release archive</a>. No account or API key is needed to use the tool.</p></div>
+      <div class="copyable"><div class="code-bar"><p class="block-label">Install · download the browser · try the demo</p><div class="copy"><button class="copy-button" type="button" command="--copy" commandfor="cmd-install" aria-label="Copy installation commands"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg></button><span class="tip" role="status"></span></div></div><pre tabindex="0"><code id="cmd-install">npm install -g github:Siddhubn/re-omed#v0.1.1
+re-omed setup
+re-omed demo</code></pre></div>
+      <p class="small-note">The GitHub installation needs Git. This release is not on the npm registry; use the complete command above. Initial installation downloads browser and video engines. Allow around 1 GB of disk space plus rendering space. After setup, local applications can be documented offline.</p>
+      <h3>Use your own application</h3>
+      <div class="copyable"><div class="code-bar"><p class="block-label">Replace the URL with your application</p><div class="copy"><button class="copy-button" type="button" command="--copy" commandfor="cmd-record" aria-label="Copy recording commands"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg></button><span class="tip" role="status"></span></div></div><pre tabindex="0"><code id="cmd-record">re-omed record --url http://localhost:3000 -o workflow.json
+# Perform the task, then close the browser.
+# Review workflow.json before replaying it.
+re-omed validate workflow.json
+re-omed run workflow.json -o walkthrough.mp4</code></pre></div>
+      <p>Already signed in? Supply a Playwright storage-state file with <code>--auth auth.json</code>. Prefer writing your own steps? Start with <code>re-omed init</code>. For the API, selectors, masking, voices, and examples, read the <a href="https://github.com/Siddhubn/re-omed#readme">full documentation</a>.</p>
+      <div class="split-grid"><article class="card"><h3>CLI or dependency</h3><p>Install globally for the command line, or import <code>createVideo</code> in a Node.js project. TypeScript declarations are included.</p></article><article class="card"><h3>Choose your authoring path</h3><p>Record UI interactions, author JSON, or optionally ask Gemini to draft steps from your event and supplied selectors. AI drafts always need review.</p></article></div>
+    </div></section>
+
+    <section class="section" id="demo" aria-labelledby="demo-heading"><div class="wrap">
+      <div class="section-head"><p class="section-index">04</p><h2 id="demo-heading">An actual generated walkthrough.</h2></div>
+      <div class="prose"><p>This 28-second video was generated by re-omed from the bundled ticket demo. It shows the output format, not a restriction on which applications you can document. Turn on captions using your player's controls.</p></div>
+      <div class="demo-frame"><div class="demo-bar"><span class="status-dot" aria-hidden="true"></span><span>ticket-demo.mp4</span><span class="demo-format">7 steps / local narration / subtitles</span></div><video controls playsinline preload="none" poster="assets/demo-poster.svg" aria-label="Generated ticket workflow demonstration"><source src="assets/ticket-demo.mp4" type="video/mp4"><track default kind="captions" src="assets/ticket-demo.vtt" srclang="en" label="English">Your browser cannot play this video. <a href="assets/ticket-demo.mp4">Download the MP4</a>.</video></div>
+      <details><summary>Read the video transcript</summary><ol class="steps"><li>To create a support ticket, click New ticket.</li><li>Enter a short title describing your request.</li><li>Add the details your team needs to resolve the request.</li><li>Click Create ticket to save your request.</li><li>To update the status, select In progress.</li><li>Click Save status to confirm the change.</li><li>The ticket is now in progress. Your team can see the updated status.</li></ol></details>
+      <p class="small-note">Try a different UI: <code>re-omed demo --example profile -o profile.mp4</code> generates a profile-settings walkthrough. Both examples use the same engine without application-specific logic.</p>
+    </div></section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading"><div class="wrap">
+      <div class="section-head"><p class="section-index">05</p><h2 id="stack-heading">Open-source tools. Local execution.</h2></div>
+      <ul class="stack">
+        <li><strong>Playwright</strong><p>Drives Chromium, finds UI elements, and captures each step. No application-specific SDK is required.</p></li>
+        <li><strong>eSpeak NG</strong><p>Bundled speech engine and voice data. Lightweight synthetic narration runs locally without a speech API.</p></li>
+        <li><strong>FFmpeg</strong><p>Combines screenshots and audio into H.264/AAC MP4, with selectable subtitles and a separate SRT file.</p></li>
+        <li><strong>Node.js + plain JavaScript</strong><p>One npm package with a CLI, JavaScript API, TypeScript declarations, and reviewable JSON workflows.</p></li>
+      </ul>
+      <div class="notice"><strong>Your workflow stays local by default.</strong> Temporary screenshots and audio are removed after rendering and handled failures. Your application may make its own network requests. Optional Gemini planning sends the event, URL, and context you explicitly provide to Google; access and pricing are determined by Google.</div>
+    </div></section>
+
+    <section class="section" id="future" aria-labelledby="future-heading"><div class="wrap">
+      <div class="section-head"><p class="section-index">06</p><h2 id="future-heading">A small core. Room to grow.</h2></div>
+      <div class="split-grid"><article class="card"><p class="card-number">AVAILABLE IN V1</p><h3>The complete local pipeline</h3><p>Recording, editable steps, target highlighting, speech, video, timed subtitles, and cleanup. No Gemini key is required for any of these.</p></article><article class="card"><p class="card-number">PLANNED FOR V2</p><h3>Local natural-language planning</h3><p>Opt-in local models, richer UI recording, better voices, burned captions, and graceful cancellation. These are roadmap items, not current features.</p></article></div>
+      <p class="section-link"><a href="https://github.com/Siddhubn/re-omed/blob/main/ROADMAP.md">Read the roadmap <span aria-hidden="true">↗</span></a></p>
+    </div></section>
+
+    <section class="section" id="community" aria-labelledby="community-heading"><div class="wrap">
+      <div class="section-head"><p class="section-index">07</p><h2 id="community-heading">Use it. Improve it. Share what you build.</h2></div>
+      <div class="prose"><p>re-omed is released under GPL-3.0-or-later. Contributions, reproducible bug reports, documentation improvements, and new workflow examples are welcome.</p></div>
+      <div class="community-links"><a href="https://github.com/Siddhubn/re-omed/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/Siddhubn/re-omed/issues/new/choose">Report a bug ↗</a><a href="https://github.com/Siddhubn/re-omed/blob/main/SUPPORT.md">Get help ↗</a><a href="https://github.com/Siddhubn/re-omed/releases">Releases ↗</a><a href="https://github.com/Siddhubn/re-omed/blob/main/SECURITY.md">Security ↗</a></div>
+      <details><summary>Does it work with every application?</summary><p>It is designed for web applications with supported browser controls, independent of the application's framework or business domain. Each workflow needs selectors and steps that match that UI. Native desktop/mobile apps and the complex interactions listed above are not supported in V1.</p></details>
+      <details><summary>Is it completely free to run?</summary><p>The required components are open source, and no paid API or hosted free tier is needed for the local pipeline. You provide the computer and access to the application. Gemini is optional and subject to Google's terms and quotas.</p></details>
+      <details><summary>What does the video look and sound like?</summary><p>It is a sequence of screenshots with highlighted targets and synthetic speech, rather than a real-time screen recording. Captions are selectable and also exported as SRT. Neural voices, transitions, and burned captions are planned enhancements.</p></details>
+      <details><summary>Which systems can run it?</summary><p>Linux and Windows are verified in CI on Node 22 and 24. macOS is a target platform, with its CI status visible in the repository. Browser availability and OS libraries matter; minimal Linux images may need Playwright's system dependencies. Recording needs a desktop display.</p></details>
+    </div></section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a><br><span class="small-note">re-omed · GPL-3.0-or-later</span></p><p><a href="https://github.com/Siddhubn/re-omed">Source code</a> · <a href="https://github.com/Siddhubn/re-omed/blob/main/CHANGELOG.md">Changelog</a></p></div></footer>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+  <script src="script.js"></script>
+</body>
+</html>
