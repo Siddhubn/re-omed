@@ -1,0 +1,9 @@
+{
+  "title": "My application walkthrough",
+  "url": "http://localhost:3000",
+  "steps": [
+    { "action": "screenshot", "narration": "Welcome to the application." },
+    { "action": "click", "selector": "role=button[name=\"Settings\"]", "narration": "Open Settings to manage your preferences." },
+    { "action": "screenshot", "narration": "Here are your application settings." }
+  ]
+}

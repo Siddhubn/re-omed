@@ -11,10 +11,11 @@ import { plan } from './plan.js';
 const help = `re-omed — local narrated browser walkthroughs
 
   re-omed setup                        Download Chromium (once)
-  re-omed demo [-o demo.mp4]            Render the bundled ticket demo
-  re-omed init [-o workflow.json]       Write an editable workflow template
+  re-omed demo [--example ticket|profile] [-o demo.mp4]  Render a bundled demo
+  re-omed init [-o workflow.json]       Write a generic editable workflow template
   re-omed record --url URL [-o task.json]  Record a task in a visible browser
   re-omed validate workflow.json       Check a workflow without running it
+  re-omed --version                    Show the installed package version
   re-omed run workflow.json [-o tutorial.mp4] [--headed] [--auth auth.json]
   re-omed plan --url URL --event TEXT --context selectors.txt [-o draft.json]
               [--model MODEL]         Optional Gemini draft; requires GEMINI_API_KEY
@@ -28,22 +29,26 @@ try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     output: { type: 'string', short: 'o' }, url: { type: 'string' }, event: { type: 'string' },
     context: { type: 'string' }, model: { type: 'string' }, auth: { type: 'string' },
-    headed: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    headed: { type: 'boolean' }, example: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
   } });
   const [command, file] = positionals;
-  if (values.help || !command || command === 'help') console.log(help);
+  if (values.version) console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
+  else if (values.help || !command || command === 'help') console.log(help);
   else if (command === 'setup') {
     await run(process.execPath, [fileURLToPath(new URL('./cli.js', import.meta.resolve('playwright/package.json'))), 'install', 'chromium']);
     console.log('Chromium is ready. Try re-omed demo.');
   } else if (command === 'init') {
-    await copyFile(new URL('../examples/ticket.json', import.meta.url), values.output || 'workflow.json', constants.COPYFILE_EXCL);
+    await copyFile(new URL('../examples/workflow.json', import.meta.url), values.output || 'workflow.json', constants.COPYFILE_EXCL);
     console.log('Template written. Set url and selectors for your application.');
   } else if (command === 'validate') {
     validateWorkflow(JSON.parse(await readFile(file, 'utf8')));
     console.log('Workflow is valid. Selectors are checked during execution.');
   } else if (command === 'run' || command === 'demo') {
-    const workflow = JSON.parse(await readFile(command === 'demo' ? new URL('../examples/ticket.json', import.meta.url) : file, 'utf8'));
-    if (command === 'demo') workflow.url = new URL('../examples/tickets.html', import.meta.url).href;
+    const example = values.example || 'ticket';
+    const examples = { ticket: 'tickets.html', profile: 'profile.html' };
+    if (command === 'demo' && !Object.hasOwn(examples, example)) throw new Error('Choose --example ticket or --example profile');
+    const workflow = JSON.parse(await readFile(command === 'demo' ? new URL(`../examples/${example}.json`, import.meta.url) : file, 'utf8'));
+    if (command === 'demo') workflow.url = new URL(`../examples/${examples[example]}`, import.meta.url).href;
     const result = await createVideo(workflow, { output: values.output || (command === 'demo' ? 'demo.mp4' : 'walkthrough.mp4'),
       headed: values.headed, storageState: values.auth,
       onProgress: ({ step, total }) => console.log(`Rendering step ${step}/${total}…`) });
