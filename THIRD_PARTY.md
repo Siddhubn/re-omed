@@ -6,7 +6,7 @@ Required components are locally executable open-source software. No hosted infer
 | --- | --- | --- | --- |
 | Kokoro | Local neural speech model | Apache-2.0 | https://github.com/hexgrad/kokoro |
 | Kokoro 82M ONNX | Quantized speech weights | Apache-2.0 | https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX |
-| Transformers.js | Local model loading | Apache-2.0 | https://github.com/huggingface/transformers.js |
+| Tokenizers.js | Local text tokenization | Apache-2.0 | https://github.com/huggingface/tokenizers.js |
 | ONNX Runtime | CPU inference | MIT | https://github.com/microsoft/onnxruntime |
 | Phonemizer | Text phonemes | Apache-2.0 | https://github.com/xenova/phonemizer.js |
 | eSpeak NG | Optional lightweight speech and phonemes | GPL-3.0-or-later | https://github.com/espeak-ng/espeak-ng |
