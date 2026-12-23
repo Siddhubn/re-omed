@@ -25,7 +25,7 @@ re-omed run workflow.json -o walkthrough.mp4
 
 The engine supports ordinary web UI controls. Native desktop/mobile applications and some complex browser interactions remain outside V1's scope. Recording and replay perform real actions, so use a demonstration account. The output includes an MP4 and an SRT file. Temporary captures are removed after rendering or handled failures.
 
-Try `re-omed demo --example profile` for a second example. Run `re-omed --help` for options. The guided brief composer, local neural voices, and rendering require no API key.
+The default `re-omed demo` renders the 14-step expense approval walkthrough. Use `re-omed demo --example ticket` or `--example profile` for shorter examples. Run `re-omed --help` for options. The guided brief composer, local neural voices, and rendering require no API key.
 
 Set `RE_OMED_CACHE` to choose the engine cache directory. The Python distribution uses the same engine as the npm package. Node.js and npm remain runtime requirements.
 

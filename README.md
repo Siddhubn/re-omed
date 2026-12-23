@@ -21,6 +21,8 @@ re-omed setup
 re-omed demo
 ```
 
+The default demo recreates the [expense approval walkthrough](https://siddhubn.github.io/re-omed/#demo), with 14 narrated steps and visible captions. It may take several minutes to render. Use `re-omed demo --example ticket` or `--example profile` for shorter examples.
+
 Or install inside a Node project with `npm install re-omed`. Use `npx re-omed setup` and `npx re-omed generate brief.json`.
 
 ```sh

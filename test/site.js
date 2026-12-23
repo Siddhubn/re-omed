@@ -36,9 +36,9 @@ test('product site works on desktop/mobile with copy buttons, local assets and v
     await page.getByRole('button', { name: 'Copy installation commands' }).click();
     await page.waitForFunction(() => document.querySelector('[data-copied]'));
     assert.match(await page.evaluate(() => navigator.clipboard.readText()), /npm install -g re-omed/);
-    await page.evaluate(() => { const video = document.querySelector('video'); video.load(); });
+    await page.evaluate(() => { const video = document.querySelector('video'); video.textTracks[0].mode = 'hidden'; video.load(); });
     await page.waitForFunction(() => document.querySelector('video').readyState >= 2);
-    assert.ok(await page.locator('video').evaluate(video => video.duration > 20));
+    assert.ok(await page.locator('video').evaluate(video => video.duration > 120));
     await page.waitForFunction(() => document.querySelector('video').textTracks[0]?.cues?.length > 0);
     await page.locator('video').evaluate(video => { video.muted = true; return video.play(); });
     await page.waitForFunction(() => document.querySelector('video').currentTime > 0);

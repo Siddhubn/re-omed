@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#141414"/><rect x="80" y="80" width="1120" height="560" rx="8" fill="#0b0b0b" stroke="#333" stroke-width="2"/><path d="M80 140h1120" stroke="#333" stroke-width="2"/><circle cx="115" cy="110" r="7" fill="#e10600"/><circle cx="140" cy="110" r="7" fill="#fff"/><text x="640" y="285" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="bold" font-size="68">From UI to walkthrough.</text><text x="640" y="340" text-anchor="middle" fill="#a3a3a3" font-family="Arial,sans-serif" font-size="25">7 steps · 28 seconds · generated locally with re-omed</text><circle cx="640" cy="455" r="58" fill="#e10600"/><path d="m625 425 43 30-43 30Z" fill="white"/><text x="640" y="570" text-anchor="middle" fill="#a3a3a3" font-family="Arial,sans-serif" font-size="20">Play the demo · captions available</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#121212"/>
+  <rect x="70" y="70" width="1460" height="760" rx="18" fill="#1b1b1b" stroke="#383838" stroke-width="2"/>
+  <path d="M70 150h1460" stroke="#383838" stroke-width="2"/>
+  <circle cx="115" cy="110" r="9" fill="#e10600"/><circle cx="145" cy="110" r="9" fill="#777"/><circle cx="175" cy="110" r="9" fill="#fff"/>
+  <text x="800" y="285" text-anchor="middle" fill="#ff4d46" font-family="Arial,sans-serif" font-weight="bold" font-size="22" letter-spacing="4">FEATURED WALKTHROUGH</text>
+  <text x="800" y="385" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="bold" font-size="72">Expense approval</text>
+  <text x="800" y="445" text-anchor="middle" fill="#bcbcbc" font-family="Arial,sans-serif" font-size="28">Submission · Policy review · Audit trail</text>
+  <circle cx="800" cy="570" r="62" fill="#e10600"/><path d="m784 538 46 32-46 32Z" fill="#fff"/>
+  <text x="800" y="730" text-anchor="middle" fill="#bcbcbc" font-family="Arial,sans-serif" font-size="24">14 steps · 2m 25s · local neural narration</text>
+</svg>

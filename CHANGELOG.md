@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-23
+
+- Feature the 14-step expense approval walkthrough with local neural narration and visible captions.
+- Make expense the default CLI demo while retaining ticket and profile examples.
+- Update the website video, transcript, caption track, and product documentation.
+
 ## 0.2.0 — 2026-12-23
 
 - Add local Kokoro neural narration, voice previews, and checksum-verified model setup.
