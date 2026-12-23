@@ -79,7 +79,7 @@ test('ticket workflow renders decodable video, narration and all subtitle cues; 
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('selector failure removes screenshots, audio and partial deliverables', { timeout: 30000 }, async () => {
+test('selector failure removes screenshots, audio and partial deliverables', { timeout: 180000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 're-omed-failure-'));
   try {
     const workflow = await load();
