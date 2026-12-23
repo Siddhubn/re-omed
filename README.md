@@ -4,7 +4,7 @@
 
 **Turn your web application’s UI into narrated walkthrough videos. Locally.**
 
-[Website](https://siddhubn.github.io/re-omed/) · [Language integrations](INTEGRATION.md) · [npm](https://www.npmjs.com/package/re-omed) · [Releases](https://github.com/Siddhubn/re-omed/releases) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Website](https://siddhubn.github.io/re-omed/) · [Language integrations](INTEGRATION.md) · [npm](https://www.npmjs.com/package/re-omed) · [PyPI](https://pypi.org/project/re-omed/) · [Releases](https://github.com/Siddhubn/re-omed/releases) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 [![Tests](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml)
 [![Pages](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml)
