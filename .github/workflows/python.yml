@@ -13,8 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,5 +29,6 @@ jobs:
       - run: re-omed --version
       - run: re-omed --help
       - run: python -m unittest discover -s test -p bridge_test.py
-      - run: echo '{"protocol":1,"operation":"version"}' | re-omed-api
-        if: runner.os != 'Windows'
+      - name: Check installed JSON command
+        run: >-
+          python -c "import json,shutil,subprocess; p=subprocess.run([shutil.which('re-omed-api')],input=json.dumps(dict(protocol=1,operation='version')),text=True,capture_output=True,check=True); assert json.loads(p.stdout)['ok']"
