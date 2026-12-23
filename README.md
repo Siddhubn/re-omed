@@ -4,7 +4,7 @@
 
 **Turn your web application’s UI into narrated walkthrough videos. Locally.**
 
-[Website](https://siddhubn.github.io/re-omed/) · [Releases](https://github.com/Siddhubn/re-omed/releases) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Website](https://siddhubn.github.io/re-omed/) · [npm](https://www.npmjs.com/package/re-omed) · [Releases](https://github.com/Siddhubn/re-omed/releases) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 [![Tests](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml)
 [![Pages](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml)
@@ -19,14 +19,14 @@ No subscription, account, API key, hosted rendering, or free-tier service is req
 Requires Node.js 22 or newer and a supported desktop operating system.
 
 ```sh
-npm install -g github:Siddhubn/re-omed#v0.1.1
+npm install -g re-omed
 re-omed setup
 re-omed demo
 ```
 
 Open `demo.mp4` in a video player such as VLC. It contains a complete ticket-creation and status-update tutorial. Enable the subtitle track if your player does not enable it automatically. `demo.srt` is also provided for editing or uploading captions separately.
 
-The package is installable from GitHub; **it is not yet published to the npm registry**, so plain `npm install re-omed` is not the installation command for this release. Git must be available for the GitHub install. Alternatively, install the `.tgz` from the GitHub release with `npm install -g ./re-omed-0.1.1.tgz`.
+The package is available on the [npm registry](https://www.npmjs.com/package/re-omed). Alternatively, install a release archive from GitHub with `npm install -g ./re-omed-0.1.2.tgz`.
 
 Try a completely different interface with `re-omed demo --example profile -o profile.mp4`. Both demonstrations run through the same general-purpose engine. This release supports web applications with the interactions listed below; it does not automate native desktop or mobile apps.
 
@@ -99,7 +99,7 @@ re-omed demo
 The first CLI invocation installs the bundled JavaScript engine in the user cache. See [PYPI.md](PYPI.md) for Python installation details.
 
 ```sh
-npm install github:Siddhubn/re-omed#v0.1.1
+npm install re-omed
 npx re-omed setup
 ```
 
@@ -116,7 +116,7 @@ const result = await createVideo(workflow, {
 console.log(result.video, result.subtitles);
 ```
 
-Other options: `headed: true`, `storageState: 'auth.json'`, and `tempRoot` pointing to an existing temporary directory. `validateWorkflow` is also exported. Python applications can invoke the CLI through `subprocess`; this release is an npm package, not a separate pip distribution.
+Other options: `headed: true`, `storageState: 'auth.json'`, and `tempRoot` pointing to an existing temporary directory. `validateWorkflow` is also exported. Python applications can invoke the CLI through `subprocess` using the Python distribution described above.
 
 For authenticated applications, create a Playwright storage-state file using your application's test login procedure, then use `re-omed run ticket.json --auth auth.json`. The recorder accepts the same option. Keep authentication files out of source control. Mask selectors hide matching elements in captured images, not in the application, workflow text, or narration. Narration must not contain secrets.
 

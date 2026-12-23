@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-23
+
+- Publish the Node.js package to npm and document global and dependency installation.
+
 ## 0.1.1 — 2026-12-23
 
 - Launch a red, white, and black GitHub Pages product site using the shared Depthsphere showcase template.

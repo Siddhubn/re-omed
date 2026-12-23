@@ -11,7 +11,7 @@ const cli = fileURLToPath(new URL('../src/cli.js', import.meta.url));
 test('CLI reports its version and initializes a generic, non-overwriting workflow', async () => {
   const root = await mkdtemp(join(tmpdir(), 're-omed-cli-test-'));
   try {
-    assert.equal((await exec(process.execPath, [cli, '--version'])).stdout.trim(), '0.1.1');
+    assert.equal((await exec(process.execPath, [cli, '--version'])).stdout.trim(), '0.1.2');
     const output = join(root, 'workflow.json');
     await exec(process.execPath, [cli, 'init', '-o', output]);
     const text = await readFile(output, 'utf8');
