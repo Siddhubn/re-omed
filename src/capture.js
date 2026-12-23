@@ -33,4 +33,5 @@ export async function captureStep(page, step, workflow, destination) {
   if (step.action === 'select') await target.selectOption(step.value);
   if (step.action === 'press') await target.press(step.value);
   if (step.expect) await page.locator(step.expect).waitFor({ state: 'visible' });
+  return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : undefined;
 }

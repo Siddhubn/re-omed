@@ -35,16 +35,22 @@ export async function createVideo(input, options = {}) {
     for (const [index, step] of workflow.steps.entries()) {
       options.onProgress?.({ step: index + 1, total: workflow.steps.length });
       try {
+        let focus;
         if (workflow.source === 'images') {
           await prepareImage(step.file, `${temporary}/${index}.png`, workflow.viewport, step.region);
+          if (step.region) focus = {
+            x: (step.region.x + step.region.width / 2) / workflow.viewport.width,
+            y: (step.region.y + step.region.height / 2) / workflow.viewport.height,
+          };
         } else {
-          await captureStep(page, step, workflow, `${temporary}/${index}.png`);
+          const point = await captureStep(page, step, workflow, `${temporary}/${index}.png`);
+          if (point) focus = { x: point.x / workflow.viewport.width, y: point.y / workflow.viewport.height };
         }
         const seconds = await narrate(step.narration, `${temporary}/${index}.wav`, workflow);
         // Quantize to the video frame rate so subtitle boundaries match clips.
         const duration = Math.ceil((seconds + 0.6) * 25) / 25;
         segments.push({ duration, narration: step.narration });
-        await renderSegment(temporary, index, duration);
+        await renderSegment(temporary, index, duration, focus, workflow.viewport);
         await rm(`${temporary}/${index}.png`);
         await rm(`${temporary}/${index}.wav`);
       } catch (error) { throw new Error(`Step ${index + 1} (${step.action}) failed: ${error.message}`, { cause: error }); }
