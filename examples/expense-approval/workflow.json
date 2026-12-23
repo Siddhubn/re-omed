@@ -1,0 +1,91 @@
+{
+  "title": "Expense approvals from submission to audit",
+  "url": "file:///ledgerflow-demo/index.html",
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "voice": "bf_emma",
+  "speed": 135,
+  "steps": [
+    {
+      "action": "click",
+      "selector": "#start",
+      "narration": "Welcome to LedgerFlow. We will follow a conference expense from the requester’s first submission through finance approval and the final audit record. Open expense requests to begin."
+    },
+    {
+      "action": "click",
+      "selector": "#new",
+      "narration": "The request list shows earlier submissions and their status. Select New request to start a separate reimbursement request."
+    },
+    {
+      "action": "fill",
+      "selector": "#merchant",
+      "value": "Conference registration",
+      "narration": "Enter a clear expense name, such as Conference registration. This is the name the reviewer will see in the queue."
+    },
+    {
+      "action": "select",
+      "selector": "#category",
+      "value": "Conference",
+      "narration": "Choose Conference as the category. The category determines which spending limit the system checks."
+    },
+    {
+      "action": "fill",
+      "selector": "#amount",
+      "value": "480",
+      "narration": "Enter the amount in US dollars. In this example, the registration costs four hundred and eighty dollars."
+    },
+    {
+      "action": "select",
+      "selector": "#center",
+      "value": "Product Operations",
+      "narration": "Choose the cost center responsible for the expense. We will charge this request to Product Operations."
+    },
+    {
+      "action": "click",
+      "selector": "#attach",
+      "narration": "Attach the sample receipt. A supporting document helps the reviewer verify the expense before making a decision."
+    },
+    {
+      "action": "click",
+      "selector": "#submit",
+      "narration": "Check the name, category, amount, and cost center. With the receipt attached, select Submit for review.",
+      "expect": "#switch-review"
+    },
+    {
+      "action": "click",
+      "selector": "#switch-review",
+      "narration": "The confirmation shows the request is pending. Switch to the reviewer workspace to see the other side of the process.",
+      "expect": "#open-request"
+    },
+    {
+      "action": "click",
+      "selector": "#open-request",
+      "narration": "The review queue identifies the requester and amount. Open expense request one oh four to inspect the full packet.",
+      "expect": "#approve"
+    },
+    {
+      "action": "click",
+      "selector": "#approve",
+      "narration": "The reviewer can see the receipt and cost center. The policy check passed because the amount is below the five hundred dollar conference limit. Select Approve request.",
+      "expect": "#confirm-approve"
+    },
+    {
+      "action": "click",
+      "selector": "#confirm-approve",
+      "narration": "Review the approval summary before confirming. This decision will be recorded in the audit trail and the request will be ready for reimbursement.",
+      "expect": "#open-audit"
+    },
+    {
+      "action": "click",
+      "selector": "#open-audit",
+      "narration": "The approved status confirms the decision. Open the audit trail to verify who approved the request and when.",
+      "expect": "#audit"
+    },
+    {
+      "action": "screenshot",
+      "narration": "The activity log records submission, the policy check, and the reviewer’s approval. You can now trace the expense from its original request to the final decision."
+    }
+  ]
+}
