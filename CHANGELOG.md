@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.1 — 2026-12-23
+
+- Launch a red, white, and black GitHub Pages product site using the shared Depthsphere showcase template.
+- Add a second, independent profile-settings demonstration and a real-browser regression test for it.
+- Add `re-omed demo --example profile`; ticket remains the default example.
+- Make `init` application-neutral and add `--version` for support reports.
+- Clarify that the engine is general-purpose for supported web UI interactions and does not contain ticket-specific automation.
+- Add support, security, community, and release documentation; issue forms and a pull request template.
+
+## 0.1.0 — 2026-12-22
+
+- First public release: workflow validation, browser recording, highlighted screenshots, local narration, MP4 assembly, embedded subtitles, and SRT export.
+- Add CLI, JavaScript API, TypeScript declarations, optional Gemini draft planning, and an offline ticket demo.
+- Delete temporary screenshots and audio on success and handled failures; preserve existing output files.
+- Verify the archive installation and 18 tests locally, plus Node 22/24 CI on Linux and Windows. macOS CI was queued when the release was prepared.

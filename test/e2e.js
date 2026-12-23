@@ -83,3 +83,16 @@ test('existing captions are preserved and video reservation is rolled back', asy
     assert.equal(await readFile(join(root, 'demo.srt'), 'utf8'), 'existing captions');
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('same engine renders an unrelated profile UI with attribute and role selectors', { timeout: 120000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 're-omed-profile-'));
+  try {
+    const workflow = JSON.parse(await readFile(new URL('../examples/profile.json', import.meta.url), 'utf8'));
+    workflow.url = new URL('../examples/profile.html', import.meta.url).href;
+    const result = await createVideo(workflow, { output: join(root, 'profile.mp4'), tempRoot: root });
+    assert.equal(result.steps, 5);
+    const { stdout } = await exec(ffmpegPath(), ['-v', 'error', '-i', result.video, '-map', '0:s:0', '-f', 'srt', '-']);
+    assert.ok(stdout.includes('Your preferences have been updated.'));
+    assert.deepEqual((await readdir(root)).sort(), ['profile.mp4', 'profile.srt']);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
