@@ -35,7 +35,7 @@ test('product site works on desktop/mobile with copy buttons, local assets and v
     assert.deepEqual(brokenAnchors, []);
     await page.getByRole('button', { name: 'Copy installation commands' }).click();
     await page.waitForFunction(() => document.querySelector('[data-copied]'));
-    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /npm install -g github:Siddhubn\/re-omed#v0\.1\.1/);
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /npm install -g re-omed/);
     await page.evaluate(() => { const video = document.querySelector('video'); video.load(); });
     await page.waitForFunction(() => document.querySelector('video').readyState >= 2);
     assert.ok(await page.locator('video').evaluate(video => video.duration > 20));
