@@ -11,7 +11,7 @@ class WrapperTests(unittest.TestCase):
     def test_cache_override_and_reuse(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {"RE_OMED_CACHE": temp}):
             self.assertEqual(_cache_root(), Path(temp).resolve())
-            cli = Path(temp) / ("engine-" + __version__) / "node_modules/re-omed/src/cli.js"
+            cli = Path(temp).resolve() / ("engine-" + __version__) / "node_modules/re-omed/src/cli.js"
             cli.parent.mkdir(parents=True)
             cli.touch()
             with patch("re_omed.shutil.which", side_effect=lambda name: "/bin/" + name), \
