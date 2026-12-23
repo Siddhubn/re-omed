@@ -31,7 +31,7 @@ class BridgeTests(unittest.TestCase):
         })
         self.assertEqual(code, 0)
         self.assertTrue(response["ok"])
-        self.assertEqual(response["result"]["voice"], "en-us")
+        self.assertEqual(response["result"]["voice"], "af_heart")
 
     def test_errors_are_json(self):
         for request in ({"protocol": 2}, {"protocol": 1, "operation": "unknown"},
@@ -41,10 +41,18 @@ class BridgeTests(unittest.TestCase):
             self.assertFalse(response["ok"])
             self.assertTrue(response["error"]["message"])
 
+    def test_compose(self):
+        code, response = self.request({"protocol": 1, "operation": "compose", "brief": {
+            "title": "Desktop", "source": "images",
+            "steps": [{"action": "image", "file": "screen.png", "instruction": "Open settings"}],
+        }})
+        self.assertEqual(code, 0)
+        self.assertEqual(response["result"]["source"], "images")
+
     def test_version(self):
         code, response = self.request({"protocol": 1, "operation": "version"})
         self.assertEqual(code, 0)
-        self.assertEqual(response["result"]["engine"], "0.1.2")
+        self.assertEqual(response["result"]["engine"], "0.2.0")
 
 
 if __name__ == "__main__":

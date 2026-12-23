@@ -9,11 +9,11 @@ re-omed setup
 
 The Python distribution installs two commands. `re-omed` is the interactive CLI. `re-omed-api` accepts one JSON request on standard input and writes one JSON response to standard output. Close stdin after sending the request. It works with any language that can start a process and read and write streams. No HTTP server, API key, or language-specific SDK is required.
 
-The first API or CLI invocation installs the bundled engine and its npm dependencies in the user cache. Internet access is needed for that step and for browser setup. Subsequent local rendering can run offline. The Python distribution still requires Node.js and npm on PATH.
+The first API or CLI invocation installs the bundled engine and its npm dependencies in the user cache. Internet access is needed for that step and for browser and speech-model setup. Subsequent local rendering can run offline. The Python distribution still requires Node.js and npm on PATH.
 
 ## Protocol 1
 
-Request operations are `validate`, `render`, and `version`. A workflow has the same format as the [CLI workflow](README.md#workflow-format). Render requires an output path ending in `.mp4`.
+Request operations are `validate`, `render`, `compose`, `generate`, and `version`. Compose and generate accept a `brief` object in place of `workflow`. Generate also requires `options.output`. A workflow has the same format as the [CLI workflow](README.md#workflow-format). Render requires an output path ending in `.mp4`.
 
 ```json
 {
@@ -109,3 +109,24 @@ Console.WriteLine(response);
 ```
 
 On Windows, launch the installed `re-omed-api.exe` from the Python environment's Scripts directory if it is not on PATH. Other languages can use the same stdin/stdout protocol through their process APIs.
+
+## Guided briefs and screenshots
+
+Use `re-omed init --brief` for a browser template or `re-omed init --images` for a screenshot template. Fill each step with an action and `instruction`, plus optional `detail` and `outcome`. Set `source` to `images` and use `image` actions with local `file` paths for desktop and mobile screenshots. Source files are preserved. Redact images before supplying them.
+
+```json
+{
+  "protocol": 1,
+  "operation": "generate",
+  "brief": {
+    "title": "Desktop settings",
+    "source": "images",
+    "steps": [
+      {"action": "image", "file": "settings.png", "instruction": "Open Settings", "detail": "Review the available preferences"}
+    ]
+  },
+  "options": {"output": "settings.mp4"}
+}
+```
+
+The Python client exports `compose(brief)` and `generate(brief, output, **options)`. Node.js exports `composeWorkflow` and `createVideoFromBrief`.

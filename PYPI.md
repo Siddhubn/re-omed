@@ -12,7 +12,7 @@ re-omed setup
 re-omed demo
 ```
 
-The Python package provides the `re-omed` command, `python -m re_omed`, and the language-neutral `re-omed-api` JSON command. On first use, the command installs the bundled JavaScript engine and its open-source npm dependencies in your user cache. It needs internet access for this installation and for downloading Chromium with `re-omed setup`. Subsequent local renders can run offline. Browser and video engines require substantial disk space.
+The Python package provides the `re-omed` command, `python -m re_omed`, and the language-neutral `re-omed-api` JSON command. On first use, the command installs the bundled JavaScript engine and its open-source npm dependencies in your user cache. It needs internet access for this installation and for downloading Chromium and the pinned Kokoro model with `re-omed setup`. Subsequent local renders can run offline. Browser and video engines require substantial disk space.
 
 ## Your application
 
@@ -25,7 +25,7 @@ re-omed run workflow.json -o walkthrough.mp4
 
 The engine supports ordinary web UI controls. Native desktop/mobile applications and some complex browser interactions remain outside V1's scope. Recording and replay perform real actions, so use a demonstration account. The output includes an MP4 and an SRT file. Temporary captures are removed after rendering or handled failures.
 
-Try `re-omed demo --example profile` for a second example. Run `re-omed --help` for options. The optional Gemini planner requires your own key. Local recording and rendering do not.
+Try `re-omed demo --example profile` for a second example. Run `re-omed --help` for options. The guided brief composer, local neural voices, and rendering require no API key.
 
 Set `RE_OMED_CACHE` to choose the engine cache directory. The Python distribution uses the same engine as the npm package. Node.js and npm remain runtime requirements.
 
@@ -34,3 +34,7 @@ Read the [full documentation](https://github.com/Siddhubn/re-omed#readme), [webs
 ## Any language
 
 Run `re-omed-api` as a subprocess, send one protocol-1 JSON request on stdin, close stdin, and read the JSON response from stdout. See the [integration guide](https://github.com/Siddhubn/re-omed/blob/main/INTEGRATION.md) for Python, JavaScript, Go, Java, and C# examples. Python callers can also import `re_omed.api`.
+
+## Guided briefs
+
+Run `re-omed init --brief`, fill in the template, then run `re-omed generate brief.json -o walkthrough.mp4`. For supplied desktop or mobile screenshots, use `re-omed init --images`. The Python client also exports `re_omed.api.generate` and `compose`.

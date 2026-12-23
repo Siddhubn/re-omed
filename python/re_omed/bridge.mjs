@@ -12,12 +12,16 @@ try {
   let result;
   if (request.operation === 'validate') {
     result = engine.validateWorkflow(request.workflow);
-  } else if (request.operation === 'render') {
+  } else if (request.operation === 'compose') {
+    result = engine.composeWorkflow(request.brief);
+  } else if (request.operation === 'render' || request.operation === 'generate') {
     const options = request.options || {};
     if (typeof options.output !== 'string' || !options.output) throw new Error('An output MP4 path is required');
     const allowed = ['output', 'timeout', 'headed', 'storageState', 'tempRoot'];
     for (const key of Object.keys(options)) if (!allowed.includes(key)) throw new Error('Unknown option: ' + key);
-    result = await engine.createVideo(request.workflow, options);
+    result = request.operation === 'generate'
+      ? await engine.createVideoFromBrief(request.brief, options)
+      : await engine.createVideo(request.workflow, options);
   } else if (request.operation === 'version') {
     const pkg = JSON.parse(await readFile(new URL('../package.json', pathToFileURL(process.argv[2])), 'utf8'));
     result = { engine: pkg.version };
