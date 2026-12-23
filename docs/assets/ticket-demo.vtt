@@ -1,29 +1,62 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:03.920
-To create a support ticket. click New ticket.
+00:00:00.000 --> 00:00:06.432
+To begin a support request, select New
+ticket. This opens the form where you can
 
 2
-00:00:03.920 --> 00:00:07.600
-Enter a short title describing your request.
+00:00:06.432 --> 00:00:07.960
+describe the issue.
 
 3
-00:00:07.600 --> 00:00:11.760
-Add the details your team needs to resolve the request.
+00:00:07.960 --> 00:00:14.650
+Enter a short, specific title. A clear
+title helps your team recognize the
+request
 
 4
-00:00:11.760 --> 00:00:15.360
-Click Create ticket to save your request.
+00:00:14.650 --> 00:00:16.200
+in the ticket list.
 
 5
-00:00:15.360 --> 00:00:19.160
-To update the status. select In progress.
+00:00:16.200 --> 00:00:22.061
+Add the details your team will need.
+Include the context that will help them
 
 6
-00:00:19.160 --> 00:00:22.720
-Click Save status to confirm the change.
+00:00:22.061 --> 00:00:24.760
+understand and resolve the request.
 
 7
-00:00:22.720 --> 00:00:28.120
-The ticket is now in progress. Your team can see the updated status.
+00:00:24.760 --> 00:00:31.080
+Select Create ticket to save the request.
+The ticket will open with its current
+
+8
+00:00:31.080 --> 00:00:31.640
+status.
+
+9
+00:00:31.640 --> 00:00:36.800
+When work begins, open the status menu and
+choose In progress.
+
+10
+00:00:36.800 --> 00:00:43.860
+Select Save status to apply the change.
+Wait for the confirmation before leaving
+the
+
+11
+00:00:43.860 --> 00:00:44.280
+page.
+
+12
+00:00:44.280 --> 00:00:50.983
+The confirmation shows that the ticket is
+now in progress. Your team can see the
+
+13
+00:00:50.983 --> 00:00:52.240
+updated status.

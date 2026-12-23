@@ -1,17 +1,22 @@
-export type Step = { narration: string; expect?: string } & (
+export type NeuralVoice = 'af_heart' | 'af_bella' | 'af_nicole' | 'bf_emma' | 'am_michael' | 'bm_george';
+export interface Region { x: number; y: number; width: number; height: number }
+export type Action =
   | { action: 'click'; selector: string }
   | { action: 'fill' | 'select' | 'press'; selector: string; value: string }
   | { action: 'wait'; ms: number }
   | { action: 'screenshot' }
-);
+  | { action: 'image'; file: string; region?: Region };
+export type Step = Action & { narration: string; expect?: string };
 export interface Workflow {
   title: string;
-  url: string;
-  steps: Step[];
-  voice?: string;
+  url?: string;
+  source?: 'browser' | 'images';
+  voice?: NeuralVoice | string;
+  speechEngine?: 'kokoro' | 'espeak';
   speed?: number;
   viewport?: { width: number; height: number };
   mask?: string[];
+  steps: Step[];
 }
 export interface VideoOptions {
   output?: string;
@@ -27,5 +32,13 @@ export interface VideoResult {
   steps: number;
   duration: number;
 }
-export function validateWorkflow(input: unknown): Required<Workflow>;
+export interface Brief extends Omit<Workflow, 'steps'> {
+  goal?: string;
+  audience?: string;
+  summary?: string;
+  steps: (Action & { instruction: string; detail?: string; outcome?: string; expect?: string })[];
+}
+export function validateWorkflow(input: unknown): Workflow;
+export function composeWorkflow(brief: Brief): Workflow;
 export function createVideo(workflow: Workflow, options?: VideoOptions): Promise<VideoResult>;
+export function createVideoFromBrief(brief: Brief, options?: VideoOptions): Promise<VideoResult>;

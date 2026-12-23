@@ -12,11 +12,13 @@ def _command():
     return [node, str(Path(__file__).with_name("bridge.mjs")), str(cli)]
 
 
-def call(operation, workflow=None, options=None):
+def call(operation, workflow=None, options=None, brief=None):
     """Call the local engine. Returns the result or raises RuntimeError."""
     request = {"protocol": 1, "operation": operation}
     if workflow is not None:
         request["workflow"] = workflow
+    if brief is not None:
+        request["brief"] = brief
     if options is not None:
         request["options"] = options
     process = subprocess.run(_command(), input=json.dumps(request), text=True, capture_output=True)
@@ -47,3 +49,13 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def compose(brief):
+    """Compose a filled brief into a reviewable workflow."""
+    return call("compose", brief=brief)
+
+
+def generate(brief, output, **options):
+    """Render a filled brief locally."""
+    return call("generate", options={"output": str(output), **options}, brief=brief)

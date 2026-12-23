@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const workflow = () => ({ title: 'Test', url: 'http://localhost:3000', steps: [{ action: 'click', selector: '#create', narration: 'Create a ticket.' }] });
 test('validation supplies defaults without mutating caller data', () => {
   const w = workflow();
-  assert.equal(validateWorkflow(w).speed, 155);
+  assert.equal(validateWorkflow(w).speed, 145);
   assert.equal(w.speed, undefined);
 });
 for (const [name, mutate] of [
@@ -34,7 +34,7 @@ test('subtitles use exact cumulative millisecond timestamps', () => {
 test('bundled speech produces real non-silent PCM offline', async () => {
   const dir = await mkdtemp(join(tmpdir(), 're-omed-speech-test-'));
   try {
-    const duration = await narrate('Create your first ticket.', join(dir, 'speech.wav'), { voice: 'en-us', speed: 155 });
+    const duration = await narrate('Create your first ticket.', join(dir, 'speech.wav'), { voice: 'en-us', speed: 155, speechEngine: 'espeak' });
     const audio = await readFile(join(dir, 'speech.wav'));
     assert.ok(duration > 0.5 && duration < 10);
     assert.equal(duration, wavDuration(audio));

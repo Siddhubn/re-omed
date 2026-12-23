@@ -11,7 +11,7 @@ const cli = fileURLToPath(new URL('../src/cli.js', import.meta.url));
 test('CLI reports its version and initializes a generic, non-overwriting workflow', async () => {
   const root = await mkdtemp(join(tmpdir(), 're-omed-cli-test-'));
   try {
-    assert.equal((await exec(process.execPath, [cli, '--version'])).stdout.trim(), '0.1.2');
+    assert.equal((await exec(process.execPath, [cli, '--version'])).stdout.trim(), '0.2.0');
     const output = join(root, 'workflow.json');
     await exec(process.execPath, [cli, 'init', '-o', output]);
     const text = await readFile(output, 'utf8');
@@ -19,5 +19,11 @@ test('CLI reports its version and initializes a generic, non-overwriting workflo
     await exec(process.execPath, [cli, 'validate', output]);
     await assert.rejects(exec(process.execPath, [cli, 'init', '-o', output]), /EEXIST/);
     await assert.rejects(exec(process.execPath, [cli, 'demo', '--example', 'unknown']), /Choose --example/);
+    const brief = join(root, 'brief.json'), images = join(root, 'images.json');
+    await exec(process.execPath, [cli, 'init', '--brief', '-o', brief]);
+    await exec(process.execPath, [cli, 'init', '--images', '-o', images]);
+    assert.equal(JSON.parse(await readFile(brief, 'utf8')).steps[0].action, 'click');
+    assert.equal(JSON.parse(await readFile(images, 'utf8')).source, 'images');
+    await assert.rejects(exec(process.execPath, [cli, 'init', '--brief', '--images']), /Choose either/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });

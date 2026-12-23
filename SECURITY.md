@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes target the latest released 0.1.x version. Older releases may require an upgrade. This is an early-stage project without a promised response time or commercial support agreement.
+Security fixes target the latest released 0.2.x version. Older releases may require an upgrade. This is an early-stage project without a promised response time or commercial support agreement.
 
 ## Report a vulnerability privately
 
@@ -14,7 +14,7 @@ Use [GitHub private vulnerability reporting](https://github.com/Siddhubn/re-omed
 - Run against demonstration accounts with resettable data. This tool does not roll back application changes.
 - Workflow values, narration, and resulting media can contain personal information. Password inputs are masked in screenshots, and the recorder replaces password values with environment placeholders. Other values need explicit review and masking.
 - Authentication state files grant access to your application. Keep them out of version control and release assets.
-- Gemini planning is optional. It sends the supplied URL, event, and context to the provider. Local capture and rendering do not need it.
+- Setup downloads public browser and speech model files. The model files are checksum-verified. Image workflows require you to redact source screenshots before rendering.
 - Cleanup handles successful rendering and ordinary failures. Forced termination can leave temporary files; ordinary deletion is not secure erasure.
 
-Dependencies are pinned in `package-lock.json`. Review dependency updates and rerun the browser integration suite before releasing them.
+Dependencies are pinned in `npm-shrinkwrap.json`. Review dependency updates and rerun the browser integration suite before releasing them.
