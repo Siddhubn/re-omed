@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 
 def _cache_root():
@@ -39,7 +39,7 @@ def _engine():
         staging = Path(temp) / "engine"
         staging.mkdir()
         print("Installing the local re-omed engine and its npm dependencies…", file=sys.stderr)
-        subprocess.run([npm, "install", "--prefix", str(staging), "--no-audit", "--no-fund", str(archive)], check=True)
+        subprocess.run([npm, "install", "--prefix", str(staging), "--no-audit", "--no-fund", str(archive)], check=True, stdout=sys.stderr)
         if not (staging / "node_modules/re-omed/src/cli.js").is_file():
             raise RuntimeError("npm did not install the re-omed engine.")
         try:

@@ -12,7 +12,7 @@ re-omed setup
 re-omed demo
 ```
 
-The Python package provides the `re-omed` command and `python -m re_omed`. On first use, the command installs the bundled JavaScript engine and its open-source npm dependencies in your user cache. It needs internet access for this installation and for downloading Chromium with `re-omed setup`. Subsequent local renders can run offline. Browser and video engines require substantial disk space.
+The Python package provides the `re-omed` command, `python -m re_omed`, and the language-neutral `re-omed-api` JSON command. On first use, the command installs the bundled JavaScript engine and its open-source npm dependencies in your user cache. It needs internet access for this installation and for downloading Chromium with `re-omed setup`. Subsequent local renders can run offline. Browser and video engines require substantial disk space.
 
 ## Your application
 
@@ -30,3 +30,7 @@ Try `re-omed demo --example profile` for a second example. Run `re-omed --help` 
 Set `RE_OMED_CACHE` to choose the engine cache directory. The Python distribution uses the same engine as the npm package. Node.js and npm remain runtime requirements.
 
 Read the [full documentation](https://github.com/Siddhubn/re-omed#readme), [website](https://siddhubn.github.io/re-omed/), and [license](https://github.com/Siddhubn/re-omed/blob/main/LICENSE). GPL-3.0-or-later.
+
+## Any language
+
+Run `re-omed-api` as a subprocess, send one protocol-1 JSON request on stdin, close stdin, and read the JSON response from stdout. See the [integration guide](https://github.com/Siddhubn/re-omed/blob/main/INTEGRATION.md) for Python, JavaScript, Go, Java, and C# examples. Python callers can also import `re_omed.api`.

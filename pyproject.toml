@@ -1,14 +1,14 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "re-omed"
-version = "0.1.1"
+version = "0.1.2"
 description = "Local narrated web UI walkthroughs with video and subtitles"
 readme = "PYPI.md"
 requires-python = ">=3.9"
-license = {text = "GPL-3.0-or-later"}
+license = "GPL-3.0-or-later"
 authors = [{name = "Siddharth B N"}]
 keywords = ["walkthrough", "browser", "video", "subtitles", "automation"]
 classifiers = ["Programming Language :: Python :: 3", "Topic :: Multimedia :: Video", "Operating System :: OS Independent"]
@@ -20,10 +20,11 @@ Issues = "https://github.com/Siddhubn/re-omed/issues"
 
 [project.scripts]
 re-omed = "re_omed:main"
+re-omed-api = "re_omed.api:main"
 
 [tool.setuptools]
 package-dir = {"" = "python"}
 packages = ["re_omed"]
 
 [tool.setuptools.package-data]
-re_omed = ["*.tgz"]
+re_omed = ["*.tgz", "*.mjs"]

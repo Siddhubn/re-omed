@@ -4,7 +4,7 @@
 
 **Turn your web application’s UI into narrated walkthrough videos. Locally.**
 
-[Website](https://siddhubn.github.io/re-omed/) · [npm](https://www.npmjs.com/package/re-omed) · [Releases](https://github.com/Siddhubn/re-omed/releases) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Website](https://siddhubn.github.io/re-omed/) · [Language integrations](INTEGRATION.md) · [npm](https://www.npmjs.com/package/re-omed) · [Releases](https://github.com/Siddhubn/re-omed/releases) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 [![Tests](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml)
 [![Pages](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml)
@@ -88,15 +88,15 @@ Use Playwright selectors such as `#save`, `[data-testid="save"]`, or `role=butto
 
 ### Python distribution
 
-The Python distribution provides the same CLI through a Python entry point. It requires Python 3.9+, Node.js 22+, and npm. Until the package is published to PyPI, build and install it from the repository root.
+The Python distribution provides the same CLI through a Python entry point. It requires Python 3.9+, Node.js 22+, and npm. Install it from PyPI or build it from the repository root.
 
 ```sh
-python -m pip install .
+python -m pip install re-omed
 re-omed setup
 re-omed demo
 ```
 
-The first CLI invocation installs the bundled JavaScript engine in the user cache. See [PYPI.md](PYPI.md) for Python installation details.
+The first CLI invocation installs the bundled JavaScript engine in the user cache. See [PYPI.md](PYPI.md) for Python installation details. The [language-neutral JSON interface](INTEGRATION.md) works with any language that can launch a process, including Go, Java, C#, and JavaScript.
 
 ```sh
 npm install re-omed

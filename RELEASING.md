@@ -8,7 +8,7 @@ Maintainers release from a reviewed commit on `main`.
 4. Merge the release PR, tag the reviewed commit (`vX.Y.Z`), and push the tag. Create a GitHub release with the package archive and demonstration media that contains only fictional data.
 5. Verify the release assets, GitHub Pages deployment, and public installation commands.
 
-The package is currently distributed through GitHub and release tarballs. Publishing to the npm registry requires a maintainer-owned npm package and release authentication; do not claim registry availability before it is verified.
+The Node.js package is published to npm. Publishing a new version requires release authentication. Verify registry availability after each release.
 
 GitHub Pages deploys the static `docs/` folder from `main` using `.github/workflows/pages.yml`. The website has no runtime backend or build framework. Shared layout/style lineage: [Siddhubn/Depthsphere](https://github.com/Siddhubn/Depthsphere/tree/main/docs).
 

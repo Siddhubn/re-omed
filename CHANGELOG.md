@@ -2,6 +2,8 @@
 
 ## 0.1.2 — 2026-12-23
 
+- Add the Python distribution and a language-neutral JSON process interface with Python, Go, Java, C#, and JavaScript examples.
+
 - Publish the Node.js package to npm and document global and dependency installation.
 
 ## 0.1.1 — 2026-12-23
