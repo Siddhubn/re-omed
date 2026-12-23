@@ -7,4 +7,11 @@ node_modules/
 auth.json
 test-results/
 artifacts/
+!python/re_omed/re-omed-engine.tgz
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
 .re-omed-*/

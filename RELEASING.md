@@ -11,3 +11,9 @@ Maintainers release from a reviewed commit on `main`.
 The package is currently distributed through GitHub and release tarballs. Publishing to the npm registry requires a maintainer-owned npm package and release authentication; do not claim registry availability before it is verified.
 
 GitHub Pages deploys the static `docs/` folder from `main` using `.github/workflows/pages.yml`. The website has no runtime backend or build framework. Shared layout/style lineage: [Siddhubn/Depthsphere](https://github.com/Siddhubn/Depthsphere/tree/main/docs).
+
+## Python releases
+
+Keep `pyproject.toml`, `python/re_omed/__init__.py`, and `package.json` versions aligned. Run `python scripts/bundle_python_engine.py` to refresh the bundled npm archive after changes to the engine. Commit the archive with the source changes. Build with `python -m build` and check with `python -m twine check dist/*`.
+
+To publish, configure this GitHub repository and `.github/workflows/publish-python.yml` as a trusted publisher on PyPI, with the `pypi` environment. For the first release, use PyPI's pending publisher setup if the project does not exist. Run the **Publish Python package** workflow from the intended release commit. The workflow uses short-lived OIDC credentials. Verify the public package and install it in a fresh virtual environment before advertising `pip install re-omed`.
