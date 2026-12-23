@@ -1,18 +1,24 @@
-"""Exercise the JSON protocol against the local engine without installing it."""
+"""Exercise the JSON protocol against the installed engine."""
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import unittest
 
+from re_omed import _engine
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js required")
 class BridgeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.node, cls.cli = _engine()
+
     def request(self, request):
         process = subprocess.run(
-            [shutil.which("node"), str(ROOT / "python/re_omed/bridge.mjs"), str(ROOT / "src/cli.js")],
+            [self.node, str(ROOT / "python/re_omed/bridge.mjs"), str(self.cli)],
             input=json.dumps(request), text=True, capture_output=True,
         )
         return process.returncode, json.loads(process.stdout)
