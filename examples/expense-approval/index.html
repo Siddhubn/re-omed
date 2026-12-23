@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LedgerFlow · Expense workspace</title>
+<style>
+*{box-sizing:border-box} :root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#18283a;background:#f1f5f8;font-size:18px}
+body{margin:0;min-width:1000px}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #16a9a0;outline-offset:3px}
+.shell{display:grid;grid-template-columns:255px 1fr;min-height:100vh}.rail{background:#10293a;color:#dbe8ef;padding:30px 21px;display:flex;flex-direction:column;gap:30px}
+.brand{display:flex;align-items:center;gap:12px;color:white;font-size:25px;font-weight:750;letter-spacing:-1px}.mark{width:38px;height:38px;border-radius:11px;background:#55dbc2;color:#10293a;display:grid;place-items:center;font-size:25px;font-weight:850}
+.rail small,.eyebrow{font-size:12px;letter-spacing:1.7px;font-weight:750;text-transform:uppercase}.rail small{color:#91adbd}.nav{display:grid;gap:8px}.nav button{background:transparent;color:#c4d5df;border:0;text-align:left;padding:14px 16px;border-radius:9px;font-weight:600}.nav button.active{background:#24495b;color:#fff;box-shadow:inset 3px 0 #55dbc2}.rail-foot{margin-top:auto;border-top:1px solid #345466;padding-top:20px;color:#a9c0ce;font-size:15px;line-height:1.5}
+main{min-width:0}.top{height:82px;background:#fff;border-bottom:1px solid #d8e3ea;display:flex;align-items:center;justify-content:space-between;padding:0 48px}.crumb{color:#526879;font-size:16px}.user{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:650}.avatar{width:40px;height:40px;border-radius:50%;background:#d4f1e8;color:#165c51;display:grid;place-items:center;font-weight:750}
+.content{padding:32px 48px 36px;max-width:1450px;margin:auto}.eyebrow{color:#08776b;margin-bottom:9px}h1{font-size:42px;letter-spacing:-1.8px;line-height:1.1;margin:0 0 8px}h2{font-size:25px;letter-spacing:-.6px;margin:0 0 8px}p{margin:0;color:#526879;line-height:1.5}.heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.primary,.secondary{border-radius:9px;padding:13px 20px;font-weight:700;white-space:nowrap}.primary{border:1px solid #08776b;background:#08776b;color:white}.secondary{background:white;border:1px solid #b7c9d3;color:#234356}
+.card{border:1px solid #d5e1e8;border-radius:15px;background:#fff;box-shadow:0 4px 16px #17384d0b;padding:24px;margin-bottom:20px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}.metric{background:#fff;border:1px solid #d5e1e8;border-radius:13px;padding:18px 22px}.metric span,.muted{font-size:15px;color:#526879}.metric strong{display:block;font-size:30px;margin-top:5px;letter-spacing:-1px}.table-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:16px}th{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#526879;background:#f3f7f9}td,th{padding:13px 14px;border-bottom:1px solid #e1e9ee}td:first-child{font-weight:650}.pill{display:inline-block;font-size:13px;font-weight:750;border-radius:20px;padding:6px 12px;background:#e1f4ec;color:#176347}.pending{background:#fff0d1;color:#825200}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}label{display:grid;gap:7px;color:#253f51;font-size:16px;font-weight:700}input,select{width:100%;border:1px solid #afc1cd;border-radius:8px;background:#fff;color:#18283a;padding:12px 14px;min-height:49px}.wide{grid-column:1/-1}.receipt{border:1px dashed #9db6c5;background:#f5f9fb;border-radius:10px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}.actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}.policy{background:#e8f6f2;border-left:4px solid #168875;padding:15px 18px;border-radius:8px;color:#165547;line-height:1.5}.detail{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}.detail div{border-bottom:1px solid #dce6ec;padding:9px 0}.detail b{display:block;font-size:15px;color:#526879;margin-bottom:4px}.banner{background:linear-gradient(110deg,#12364a,#0c635e);color:#fff;border-radius:16px;padding:28px 30px;margin-bottom:20px}.banner p{color:#d4eae9}.banner h2{font-size:30px}.tag{font-size:12px;letter-spacing:1.4px;color:#8bf0d9;font-weight:750;margin-bottom:8px}.timeline{list-style:none;padding:0;margin:8px 0}.timeline li{padding:13px 16px;border-left:3px solid #169380;background:#f3f8f8;margin:0 0 8px;border-radius:0 8px 8px 0}.timeline small{display:block;color:#526879;margin-top:4px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="rail">
+  <div class="brand"><span class="mark">L</span>LedgerFlow</div>
+  <div><small>Workspace</small><nav class="nav" style="margin-top:12px">
+    <button id="nav-overview" class="active">Overview</button>
+    <button id="nav-requests">Expense requests</button>
+    <button id="nav-review">Review queue</button>
+    <button id="nav-audit">Audit trail</button>
+  </nav></div>
+  <div class="rail-foot">Finance workspace<br>Training environment</div>
+</aside>
+<main>
+  <header class="top"><div class="crumb" id="crumb">Workspace / Overview</div>
+  <div class="user"><span class="avatar" id="avatar">AM</span><span id="identity">Alex Morgan · Requester</span></div></header>
+  <div class="content">
+    <section id="overview">
+      <div class="eyebrow">Finance workspace</div><h1>Expense approvals</h1>
+      <p style="margin-bottom:22px">Submit an expense, review its policy checks, and trace the final decision.</p>
+      <div class="banner"><div class="tag">Walkthrough scenario</div><h2>From submission to approval</h2><p>Follow a fictional conference expense through the requester and reviewer workflow.</p></div>
+      <div class="metrics"><div class="metric"><span>Monthly allowance</span><strong>$2,000</strong></div><div class="metric"><span>Submitted this month</span><strong>$640</strong></div><div class="metric"><span>Pending review</span><strong>0</strong></div></div>
+      <button class="primary" id="start">Open expense requests</button>
+    </section>
+    <section id="requests" hidden>
+      <div class="eyebrow">Requester workspace</div>
+      <div class="heading"><div><h1>Expense requests</h1><p>Track your submissions and their current status.</p></div><button class="primary" id="new">New request</button></div>
+      <div class="card"><h2>Recent requests</h2><p>All amounts are shown in US dollars.</p><table style="margin-top:16px"><thead><tr><th>Request</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td>EXP-102 · Rail fare</td><td>Travel</td><td>$86.00</td><td><span class="pill">Approved</span></td></tr><tr><td>EXP-098 · Office supplies</td><td>Supplies</td><td>$42.50</td><td><span class="pill">Approved</span></td></tr></tbody></table></div>
+    </section>
+    <section id="form" hidden>
+      <div class="eyebrow">New expense</div><h1>Submit a request</h1><p style="margin-bottom:20px">Provide the details needed for policy review.</p>
+      <form class="card" id="expense-form">
+        <div class="form-grid">
+          <label>Merchant or expense name<input id="merchant" required placeholder="e.g. Conference registration"></label>
+          <label>Category<select id="category"><option value="">Choose a category</option><option value="Conference">Conference</option><option value="Travel">Travel</option></select></label>
+          <label>Amount in USD<input id="amount" required type="number" min="1" max="2000" step=".01" placeholder="0.00"></label>
+          <label>Cost center<select id="center"><option value="">Choose a cost center</option><option value="Product Operations">Product Operations</option><option value="Engineering">Engineering</option></select></label>
+          <div class="wide receipt"><div><b>Supporting receipt</b><div class="muted" id="receipt-name">No receipt attached</div></div><button type="button" class="secondary" id="attach">Attach sample receipt</button></div>
+        </div>
+        <div class="actions"><button class="primary" type="submit" id="submit">Submit for review</button></div>
+      </form>
+    </section>
+    <section id="submitted" hidden>
+      <div class="eyebrow">Submission complete</div><h1>Request submitted</h1><p style="margin-bottom:20px">Your request is waiting for the assigned reviewer.</p>
+      <div class="card"><div class="table-head"><h2>EXP-104 · Conference registration</h2><span class="pill pending">Pending review</span></div><p>The receipt and cost center are included in the review packet.</p></div>
+      <button class="secondary" id="switch-review">Switch to reviewer workspace</button>
+    </section>
+    <section id="review" hidden>
+      <div class="eyebrow">Reviewer workspace</div><div class="heading"><div><h1>Review queue</h1><p>Review submitted requests before approving reimbursement.</p></div></div>
+      <div class="card"><h2>Awaiting your review</h2><table style="margin-top:16px"><thead><tr><th>Request</th><th>Requester</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td><button class="secondary" id="open-request">EXP-104 · Open</button></td><td>Alex Morgan</td><td>$480.00</td><td><span class="pill pending">Pending review</span></td></tr></tbody></table></div>
+    </section>
+    <section id="detail" hidden>
+      <div class="eyebrow">Review request · EXP-104</div><h1>Conference registration</h1><p style="margin-bottom:18px">Requested by Alex Morgan · Product Operations</p>
+      <div class="card"><div class="table-head"><h2>Request details</h2><span class="pill pending">Pending review</span></div>
+        <div class="detail"><div><b>Amount</b>$480.00</div><div><b>Category</b>Conference</div><div><b>Cost center</b>Product Operations</div><div><b>Receipt</b>conference-receipt.pdf</div></div>
+        <div class="policy" id="policy"><b>Policy check passed</b><br>Receipt present. Amount is below the $500 conference limit.</div>
+        <div class="actions"><button class="primary" id="approve">Approve request</button></div>
+      </div>
+    </section>
+    <section id="confirm" hidden>
+      <div class="eyebrow">Confirm decision</div><h1>Approve EXP-104</h1><p style="margin-bottom:18px">Confirm the decision to send this expense to reimbursement.</p>
+      <div class="card"><h2>Approval summary</h2><div class="detail"><div><b>Expense</b>Conference registration</div><div><b>Amount</b>$480.00</div></div><div class="policy">This decision will be recorded in the audit trail.</div><div class="actions"><button class="primary" id="confirm-approve">Confirm approval</button></div></div>
+    </section>
+    <section id="approved" hidden>
+      <div class="eyebrow">Decision recorded</div><h1>Request approved</h1><p style="margin-bottom:18px">EXP-104 is ready for the next reimbursement run.</p>
+      <div class="card"><div class="table-head"><h2>Conference registration</h2><span class="pill">Approved</span></div><p>Approved by Jordan Lee · Finance reviewer</p></div>
+      <button class="secondary" id="open-audit">View audit trail</button>
+    </section>
+    <section id="audit" hidden>
+      <div class="eyebrow">Audit trail · EXP-104</div><h1>Decision history</h1><p style="margin-bottom:18px">A traceable record of the request and its review.</p>
+      <div class="card"><h2>Activity log</h2><ol class="timeline"><li><b>Approved</b><small>Jordan Lee · Finance reviewer · 10:42</small></li><li><b>Policy checks passed</b><small>System · Receipt and category limit verified · 10:40</small></li><li><b>Submitted</b><small>Alex Morgan · Requester · 10:39</small></li></ol></div>
+    </section>
+  </div>
+</main>
+</div>
+<script>
+const sections=['overview','requests','form','submitted','review','detail','confirm','approved','audit'];
+function show(id,crumb,nav,reviewer=false){
+  sections.forEach(s=>document.getElementById(s).hidden=s!==id);
+  document.getElementById('crumb').textContent='Workspace / '+crumb;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.id==='nav-'+nav));
+  document.getElementById('identity').textContent=reviewer?'Jordan Lee · Finance reviewer':'Alex Morgan · Requester';
+  document.getElementById('avatar').textContent=reviewer?'JL':'AM';
+}
+const on=(id,fn)=>document.getElementById(id).addEventListener('click',fn);
+on('start',()=>show('requests','Expense requests','requests'));
+on('new',()=>show('form','New request','requests'));
+on('attach',()=>{document.getElementById('receipt-name').textContent='conference-receipt.pdf · Attached';document.getElementById('attach').textContent='Receipt attached';});
+document.getElementById('expense-form').onsubmit=e=>{
+ e.preventDefault();
+ if(document.getElementById('receipt-name').textContent==='No receipt attached'){document.getElementById('receipt-name').textContent='Attach a receipt before submitting';return;}
+ show('submitted','Submission complete','requests');
+};
+on('switch-review',()=>show('review','Review queue','review',true));
+on('open-request',()=>show('detail','Review request','review',true));
+on('approve',()=>show('confirm','Confirm decision','review',true));
+on('confirm-approve',()=>show('approved','Decision recorded','review',true));
+on('open-audit',()=>show('audit','Audit trail','audit',true));
+on('nav-overview',()=>show('overview','Overview','overview'));
+on('nav-requests',()=>show('requests','Expense requests','requests'));
+on('nav-review',()=>show('review','Review queue','review',true));
+on('nav-audit',()=>show('audit','Audit trail','audit',true));
+</script>
+</body>
+</html>

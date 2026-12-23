@@ -142,3 +142,20 @@ test('image briefs render independently and preserve source screenshots', { time
     assert.deepEqual((await readdir(root)).sort(), ['desktop.mp4', 'desktop.srt', 'screen.png']);
   } finally { await browser?.close(); await rm(root, { recursive: true, force: true }); }
 });
+
+test('featured expense demo completes requester and reviewer interactions', { timeout: 30000 }, async () => {
+  const { chromium } = await import('playwright');
+  const workflow = JSON.parse(await readFile(new URL('../examples/expense-approval/workflow.json', import.meta.url), 'utf8'));
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: workflow.viewport });
+    await page.goto(new URL('../examples/expense-approval/index.html', import.meta.url).href);
+    for (const step of workflow.steps) {
+      if (step.action === 'click') await page.locator(step.selector).click();
+      if (step.action === 'fill') await page.locator(step.selector).fill(step.value);
+      if (step.action === 'select') await page.locator(step.selector).selectOption(step.value);
+      if (step.expect) await page.locator(step.expect).waitFor({ state: 'visible' });
+    }
+    assert.match(await page.locator('#audit').innerText(), /Approved[\s\S]*Policy checks passed[\s\S]*Submitted/);
+  } finally { await browser.close(); }
+});

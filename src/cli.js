@@ -19,7 +19,7 @@ const help = `re-omed — local narrated browser walkthroughs
   re-omed preview-voice [--voice NAME] [--text TEXT] [-o voice.wav]
   re-omed generate brief.json [-o video.mp4]  Render a filled brief
   re-omed compose brief.json [-o workflow.json]  Create a reviewable workflow
-  re-omed demo [--example ticket|profile] [-o demo.mp4]  Render a bundled demo
+  re-omed demo [--example expense|ticket|profile] [-o demo.mp4]  Render a bundled demo
   re-omed init [--brief|--images] [-o workflow.json]       Write a generic editable workflow template
   re-omed record --url URL [-o task.json]  Record a task in a visible browser
   re-omed validate workflow.json       Check a workflow without running it
@@ -79,10 +79,17 @@ try {
   } else if (command === 'validate') {
     validateWorkflow(JSON.parse(await readFile(file, 'utf8')));
     console.log('Workflow is valid. Selectors are checked during execution.');
+  } else if (command === 'demo' && (!values.example || values.example === 'expense')) {
+    const { renderExpenseDemo } = await import('../examples/expense-approval/render.mjs');
+    const result = await renderExpenseDemo(values.output || 'demo.mp4', {
+      headed: values.headed,
+      onProgress: ({ step, total }) => console.log(`Rendering step ${step}/${total}…`),
+    });
+    console.log(JSON.stringify(result, null, 2));
   } else if (command === 'run' || command === 'demo') {
-    const example = values.example || 'ticket';
+    const example = values.example || 'expense';
     const examples = { ticket: 'tickets.html', profile: 'profile.html' };
-    if (command === 'demo' && !Object.hasOwn(examples, example)) throw new Error('Choose --example ticket or --example profile');
+    if (command === 'demo' && !Object.hasOwn(examples, example)) throw new Error('Choose --example expense, ticket or profile');
     const workflow = JSON.parse(await readFile(command === 'demo' ? new URL(`../examples/${example}.json`, import.meta.url) : file, 'utf8'));
     if (command === 'demo') workflow.url = new URL(`../examples/${examples[example]}`, import.meta.url).href;
     const result = await createVideo(workflow, { output: values.output || (command === 'demo' ? 'demo.mp4' : 'walkthrough.mp4'),

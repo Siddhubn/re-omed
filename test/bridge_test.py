@@ -52,7 +52,7 @@ class BridgeTests(unittest.TestCase):
     def test_version(self):
         code, response = self.request({"protocol": 1, "operation": "version"})
         self.assertEqual(code, 0)
-        self.assertEqual(response["result"]["engine"], "0.2.0")
+        self.assertEqual(response["result"]["engine"], "0.2.1")
 
 
 if __name__ == "__main__":

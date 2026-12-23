@@ -1,6 +1,6 @@
 {
   "name": "re-omed",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Turn guided briefs and application screenshots into locally narrated videos.",
   "type": "module",
   "license": "GPL-3.0-or-later",
