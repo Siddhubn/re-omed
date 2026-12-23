@@ -1,22 +1,19 @@
 # re-omed
 
-[![re-omed — Your application's UI. A walkthrough anyone can follow.](docs/assets/social.svg)](https://siddhubn.github.io/re-omed/)
+[![re-omed product website](docs/assets/social.svg)](https://siddhubn.github.io/re-omed/)
 
-**Turn your web application’s UI into narrated walkthrough videos. Locally.**
+**Turn a filled walkthrough brief into a narrated video with captions, locally.**
 
-[Website](https://siddhubn.github.io/re-omed/) · [Language integrations](INTEGRATION.md) · [npm](https://www.npmjs.com/package/re-omed) · [PyPI](https://pypi.org/project/re-omed/) · [Releases](https://github.com/Siddhubn/re-omed/releases) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Website](https://siddhubn.github.io/re-omed/) · [npm](https://www.npmjs.com/package/re-omed) · [PyPI](https://pypi.org/project/re-omed/) · [Language integrations](INTEGRATION.md) · [Contributing](CONTRIBUTING.md)
 
 [![Tests](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml)
-[![Pages](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/pages.yml)
-[![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-red)](LICENSE)
+[![Python](https://github.com/Siddhubn/re-omed/actions/workflows/python.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/python.yml)
 
-Record a workflow in your own web application: update a profile, manage inventory, publish content, configure a dashboard, or create a ticket. The engine uses browser UI selectors and contains no ticket-specific automation. The ticket app is only a bundled example, alongside an independent profile-settings demo. Review the generated workflow, then replay it to produce an MP4 with highlighted targets, spoken instructions, and synchronized subtitles. You can also write workflows directly or import the JavaScript API.
+re-omed captures web interfaces through Playwright or turns supplied screenshots from any platform into videos. Kokoro generates neural narration on your CPU. FFmpeg assembles MP4 and subtitle tracks. No account, API key, paid service, hosted inference, or free-tier quota is required.
 
-No subscription, account, API key, hosted rendering, or free-tier service is required. Playwright captures the browser, bundled eSpeak-NG generates speech, and FFmpeg assembles the video. Gemini is an optional draft-writing helper, never a rendering dependency.
+## Install
 
-## Quick start
-
-Requires Node.js 22 or newer and a supported desktop operating system.
+Node.js 22+ and npm are required. Python 3.9+ is also required for the Python distribution.
 
 ```sh
 npm install -g re-omed
@@ -24,147 +21,136 @@ re-omed setup
 re-omed demo
 ```
 
-Open `demo.mp4` in a video player such as VLC. It contains a complete ticket-creation and status-update tutorial. Enable the subtitle track if your player does not enable it automatically. `demo.srt` is also provided for editing or uploading captions separately.
-
-The package is available on the [npm registry](https://www.npmjs.com/package/re-omed). Alternatively, install a release archive from GitHub with `npm install -g ./re-omed-0.1.2.tgz`.
-
-Try a completely different interface with `re-omed demo --example profile -o profile.mp4`. Both demonstrations run through the same general-purpose engine. This release supports web applications with the interactions listed below; it does not automate native desktop or mobile apps.
-
-## Make your own walkthrough
-
-```sh
-re-omed record --url http://localhost:3000 -o ticket.json
-# Perform the task in the browser, then close its window.
-# Review ticket.json: adjust narration, selectors, and any sensitive values.
-re-omed validate ticket.json
-re-omed run ticket.json -o ticket-tutorial.mp4
-```
-
-Both recording and replay perform real actions against your application. Use a demonstration account with resettable data: recording and replaying a create-ticket task creates two tickets. The recorder captures ordinary main-frame buttons, links, text fields, selects, and Enter presses. It generates basic narration from labels; edit it to tell a better story. Password fields use `${RE_OMED_PASSWORD}` placeholders and are masked. Other typed values are stored in the workflow, so review them before sharing it.
-
-Prefer stable element IDs or `data-testid` attributes. Generated structural selectors can change when your application changes. Popups, iframes, drag-and-drop, uploads, custom canvas widgets, closed shadow roots, and complex keyboard interactions are outside the V1 recorder's supported scope. CAPTCHA and MFA require an already authenticated test session.
-
-If you prefer to write steps yourself:
-
-```sh
-re-omed init -o workflow.json
-# Set the URL and selectors to match your application.
-re-omed run workflow.json -o tutorial.mp4
-```
-
-## Workflow format
-
-```json
-{
-  "title": "Create a ticket",
-  "url": "http://localhost:3000",
-  "voice": "en-us",
-  "speed": 155,
-  "viewport": { "width": 1280, "height": 720 },
-  "mask": [".customer-email"],
-  "steps": [
-    { "action": "click", "selector": "#new-ticket", "narration": "Click New ticket.", "expect": "#title" },
-    { "action": "fill", "selector": "#title", "value": "Example request", "narration": "Give your ticket a title." },
-    { "action": "click", "selector": "#save", "narration": "Save your ticket.", "expect": "#success" },
-    { "action": "screenshot", "narration": "Your ticket is ready." }
-  ]
-}
-```
-
-| Action | Fields | Behavior |
-| --- | --- | --- |
-| `click` | `selector` | Highlight and capture the target, then click |
-| `fill` | `selector`, `value` | Capture the field, then replace its value |
-| `select` | `selector`, `value` | Select a native dropdown option by value |
-| `press` | `selector`, `value` | Send a key such as `Enter` |
-| `wait` | `ms` | Wait up to 30 seconds before capturing |
-| `screenshot` | — | Capture the current page without changing it |
-
-Every step needs `narration`. An optional `expect` selector waits for a visible result after the action. Playwright waits for target elements and click actionability. Add `expect` for asynchronous application updates; add a final `screenshot` to show the completed result. Videos use still frames, not screen recordings of animations.
-
-Use Playwright selectors such as `#save`, `[data-testid="save"]`, or `role=button[name="Save"]`. Selectors should match exactly one target. `fill` supports environment placeholders such as `${DEMO_EMAIL}`. Voice identifiers are eSpeak voices, for example `en-us`, `en-gb`, or `hi`. Narration is lightweight synthetic speech, not a neural studio voice.
-
-## Use as a dependency
-
-### Python distribution
-
-The Python distribution provides the same CLI through a Python entry point. It requires Python 3.9+, Node.js 22+, and npm. Install it from PyPI or build it from the repository root.
+Or install inside a Node project with `npm install re-omed`. Use `npx re-omed setup` and `npx re-omed generate brief.json`.
 
 ```sh
 python -m pip install re-omed
 re-omed setup
-re-omed demo
 ```
 
-The first CLI invocation installs the bundled JavaScript engine in the user cache. See [PYPI.md](PYPI.md) for Python installation details. The [language-neutral JSON interface](INTEGRATION.md) works with any language that can launch a process, including Go, Java, C#, and JavaScript.
+Setup downloads Chromium and a pinned, checksum-verified public Kokoro model. Allow several GB for dependencies, browser, model, and working files. The model is approximately 92 MB. The CPU runtime and voice packs add substantial installation size. After setup, rendering can run offline when the target application is local.
+
+## Fill a template and generate
 
 ```sh
-npm install re-omed
-npx re-omed setup
+re-omed init --brief -o brief.json
+# Edit the URL, selectors, instructions, details, and outcomes.
+re-omed compose brief.json -o workflow.json
+# Review the generated steps before running real actions.
+re-omed generate brief.json -o walkthrough.mp4
 ```
+
+A brief describes the goal and the actual controls in your application.
+
+```json
+{
+  "title": "Update preferences",
+  "url": "http://localhost:3000",
+  "goal": "update your preferences",
+  "audience": "new users",
+  "voice": "af_heart",
+  "steps": [
+    {
+      "action": "click",
+      "selector": "#settings",
+      "instruction": "Select Settings",
+      "detail": "This opens your account preferences",
+      "outcome": "The available options appear",
+      "expect": "#preferences"
+    }
+  ],
+  "summary": "Your preferences are ready to review"
+}
+```
+
+The composer uses the supplied details and selectors. It does not guess controls or require an AI service. `compose` saves an editable workflow. `generate` renders the brief directly. Use a demo account because actions are performed against the real application.
+
+### Desktop, mobile, and other interfaces
+
+For platforms without a browser UI, supply screenshots captured by your application or another local process.
+
+```sh
+re-omed init --images -o image-brief.json
+# Set file paths and narration details in the template.
+re-omed generate image-brief.json -o desktop.mp4
+```
+
+```json
+{
+  "title": "Desktop settings",
+  "source": "images",
+  "steps": [
+    {
+      "action": "image",
+      "file": "./screenshots/settings.png",
+      "region": { "x": 100, "y": 80, "width": 220, "height": 60 },
+      "instruction": "Open Settings",
+      "detail": "The preferences are grouped in this panel"
+    }
+  ]
+}
+```
+
+Images are fitted to the viewport with padding. Optional `region` coordinates refer to the fitted output viewport. Paths resolve from the process working directory. Redact sensitive information in source images beforehand. Original images are preserved. Native UI automation and screenshot capture are the caller's responsibility.
+
+## Voices
+
+`af_heart` is the default English neural voice. Preview alternatives locally.
+
+```sh
+re-omed voices
+re-omed preview-voice --voice bf_emma -o emma.wav
+re-omed preview-voice --voice af_nicole --text "Welcome to the dashboard." -o nicole.wav
+```
+
+Supported neural voices include `af_heart`, `af_bella`, `af_nicole`, `bf_emma`, `am_michael`, and `bm_george`. Set `voice` and optionally `speed` in the workflow or brief. Speed defaults to 145 and accepts 80–300, scaled from the eSpeak words-per-minute convention. English is supported by the curated neural voices.
+
+For lightweight synthesis or other eSpeak languages, set `"speechEngine": "espeak", "voice": "hi"`. Use `re-omed setup --browser-only` to skip the neural model download. Legacy eSpeak voice names remain supported. Existing `en-us` and `en-gb` workflows now use the corresponding default neural voices unless `speechEngine` is explicitly set to `espeak`.
+
+## Browser workflows
+
+```sh
+re-omed record --url http://localhost:3000 -o workflow.json
+# Perform the task, close the browser, and review the saved workflow.
+re-omed validate workflow.json
+re-omed run workflow.json -o walkthrough.mp4
+```
+
+Supported actions are `click`, `fill`, `select`, `press`, `wait`, and `screenshot`. Use stable Playwright selectors such as `#save` or `role=button[name="Save"]`. Add `expect` to wait for a visible result. Recording supports ordinary main-frame controls. Popups, iframes, drag-and-drop, uploads, and complex canvas controls need manual workflows or supplied images.
+
+Use `--auth auth.json` for a Playwright storage state. Password fields in recordings are masked and use `${RE_OMED_PASSWORD}` placeholders. Other values are stored in the workflow. Review workflows before sharing or replaying. Browser `mask` selectors hide matching elements in captures. Never put secrets in narration.
+
+## Integrate
 
 ```js
-import { createVideo } from 're-omed';
+import { createVideoFromBrief, composeWorkflow, createVideo } from 're-omed';
 import { readFile } from 'node:fs/promises';
 
-const workflow = JSON.parse(await readFile('ticket.json', 'utf8'));
-const result = await createVideo(workflow, {
-  output: 'ticket.mp4',
-  timeout: 15000,
-  onProgress: ({ step, total }) => console.log(`${step}/${total}`),
-});
+const brief = JSON.parse(await readFile('brief.json', 'utf8'));
+const result = await createVideoFromBrief(brief, { output: 'walkthrough.mp4' });
 console.log(result.video, result.subtitles);
+// Alternatively, review composeWorkflow(brief) before calling createVideo.
 ```
 
-Other options: `headed: true`, `storageState: 'auth.json'`, and `tempRoot` pointing to an existing temporary directory. `validateWorkflow` is also exported. Python applications can invoke the CLI through `subprocess` using the Python distribution described above.
+The [JSON process interface](INTEGRATION.md) works from Python, Go, Java, C#, JavaScript, and other languages. Python also exports `re_omed.api.generate` and `compose`. TypeScript declarations ship with the npm package.
 
-For authenticated applications, create a Playwright storage-state file using your application's test login procedure, then use `re-omed run ticket.json --auth auth.json`. The recorder accepts the same option. Keep authentication files out of source control. Mask selectors hide matching elements in captured images, not in the application, workflow text, or narration. Narration must not contain secrets.
+## Output and privacy
 
-## Optional natural-language planning
+Each frame has local narration and selectable MP4 subtitles, plus an SRT file. Long captions are split into readable cues with approximate text-proportional timing. Screenshots and audio intermediates are removed after each segment and temporary directories are removed on success or handled failure. Existing output files are protected. Forced termination can leave temporary directories. Source images are never deleted.
 
-```sh
-# Set GEMINI_API_KEY in your environment, then:
-re-omed plan --url http://localhost:3000 \
-  --event "Create a ticket and change its status to In progress" \
-  --context selectors.txt --model YOUR_AVAILABLE_MODEL -o draft.json
-re-omed validate draft.json
-# Review the draft before replaying it.
-re-omed run draft.json -o tutorial.mp4
-```
-
-`selectors.txt` should describe the relevant screens, buttons, and actual selectors. The helper sends only your URL, event, and supplied context to Gemini; it does not inspect your browser or send screenshots or cookies. A natural-language request alone cannot reliably identify controls in an arbitrary application. Generated selectors and steps need review. No generated JavaScript is executed.
-
-The default model is `gemini-2.5-flash-lite`; use `--model` for a model available to your account. Model availability, pricing, quotas, and free access are controlled by Google. This project does not promise that any Gemini model is free. The adapter follows Google's [structured-output API documentation](https://ai.google.dev/gemini-api/docs/structured-output). Live API testing requires your key; automated tests mock the provider.
-
-## Installation size, platforms, and offline use
-
-- The application source is small; installed video and browser engines are not. In the Linux development environment the npm dependencies occupied approximately **115 MB**, and Playwright additionally downloaded approximately **342 MB** of compressed browser and support archives. Extracted browser storage is larger. Allow around 1 GB of disk space plus working space for longer videos.
-- eSpeak's JavaScript/WASM and voice data are installed with the package. FFmpeg is downloaded by `ffmpeg-static` during npm installation. Chromium is downloaded once by `re-omed setup`. Initial setup needs internet access; rendering a local application works offline afterward.
-- Target platforms are Windows, macOS, and mainstream glibc Linux supported by [Playwright](https://playwright.dev/docs/browsers) and [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static). Linux x64 is locally verified; the CI matrix also checks Windows and macOS. This is not a promise of support for every CPU, Linux distribution, mobile OS, or browser-only environment.
-- Minimal Linux/CI images may need `npx playwright install-deps chromium` and administrator access for OS libraries. Recording requires a desktop display; rendering is headless by default.
-- Set `RE_OMED_FFMPEG` to an existing compatible FFmpeg executable if needed. It must support H.264, AAC, and MP4 `mov_text` subtitles. For controlled installations, pre-provision dependency archives and Playwright browser caches for the target OS. There is no hosted runtime or license server.
-
-## Outputs and cleanup
-
-Each step captures a viewport-sized screenshot before performing its action, highlights its target, and generates narration. Frame duration comes from the actual speech duration plus a short pause. FFmpeg combines the frames and audio into H.264/AAC MP4 and adds selectable subtitles. Caption timing is also exported as SRT; captions are not burned into the image.
-
-Screenshots and WAV files are deleted after each segment renders. The isolated temporary directory, including video segments, is removed on success and handled failures. Partial final outputs are removed on failure. Existing MP4/SRT files are never overwritten. Abrupt termination (power loss, forced kill, or Ctrl+C) can leave temporary `re-omed-*` directories in your OS temp folder; remove those when no render is running. File deletion is ordinary filesystem deletion, not secure erasure.
+Setup accesses public download hosts. Rendering can access your target application and its resources. Set `RE_OMED_MODEL_DIR` to a pre-provisioned model directory for offline installations. Run `re-omed setup --speech-only` to verify or populate it. The model revision and SHA-256 hashes are in `src/speech-model.js`.
 
 ## Development
 
 ```sh
-git clone https://github.com/Siddhubn/re-omed.git
-cd re-omed
 npm ci
 node src/cli.js setup
 npm test
 npm run test:e2e
 npm run test:site
-npm pack
+PYTHONPATH=python python -m unittest discover -s test -p '*_test.py'
 ```
 
-Unit tests cover workflow validation, subtitle timing, local speech, and the mocked planner. Integration tests run independent ticket and profile-settings workflows, decode its media streams, extract and check every subtitle cue, and verify cleanup on success and failure. No cloud credentials are used by tests. Website checks cover responsive layouts, copy buttons, local assets, and video captions. See [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [RELEASING.md](RELEASING.md).
+Python tests need the bundled engine installed in the user cache. CI tests Linux, Windows, and Intel macOS. See [RELEASING.md](RELEASING.md), [ROADMAP.md](ROADMAP.md), and [THIRD_PARTY.md](THIRD_PARTY.md).
 
-## License
-
-GPL-3.0-or-later. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md). All required runtime components are open source. You can use the tool without paying for an API or service; your own hardware and application hosting remain your responsibility.
+GPL-3.0-or-later. See [LICENSE](LICENSE). Your hardware, application hosting, and operating system remain your responsibility.

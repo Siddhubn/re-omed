@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-12-23
+
+- Add local Kokoro neural narration, voice previews, and checksum-verified model setup.
+- Add guided briefs, local composition, and screenshot-based rendering for other platforms.
+- Split long subtitles into readable cues and refresh the narrated product demo.
+- Replace hosted Gemini planning with local brief composition. Existing plain-text planning contexts must be converted to JSON briefs.
+- Extend the JavaScript, Python, and JSON interfaces with compose and generate operations.
+
 ## 0.1.2 — 2026-12-23
 
 - Add the Python distribution and a language-neutral JSON process interface with Python, Go, Java, C#, and JavaScript examples.
