@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createVideo } from '../src/index.js';
-import { ffmpegPath } from '../src/media.js';
+import { ffmpegPath, narrate, wavDuration } from '../src/media.js';
 import { record } from '../src/record.js';
 const exec = promisify(execFile);
 const load = async () => {
@@ -44,7 +44,21 @@ test('recorder captures real interactions and replaces passwords with placeholde
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('ticket workflow renders decodable video, narration and all subtitle cues; cleans intermediates', { timeout: 120000 }, async () => {
+test('neural voices synthesize offline and produce distinct audio', { timeout: 120000 }, async t => {
+  t.mock.method(globalThis, 'fetch', () => { throw new Error('Network access is forbidden during synthesis'); });
+  const root = await mkdtemp(join(tmpdir(), 're-omed-neural-'));
+  try {
+    const a = join(root, 'heart.wav'), b = join(root, 'emma.wav');
+    await narrate('Welcome to your settings.', a, { voice: 'af_heart', speed: 145, speechEngine: 'kokoro' });
+    await narrate('Welcome to your settings.', b, { voice: 'bf_emma', speed: 145, speechEngine: 'kokoro' });
+    const first = await readFile(a), second = await readFile(b);
+    assert.ok(wavDuration(first) > 0.5);
+    assert.ok(wavDuration(second) > 0.5);
+    assert.notDeepEqual(first, second);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('ticket workflow renders decodable video, narration and all subtitle cues; cleans intermediates', { timeout: 300000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 're-omed-e2e-'));
   try {
     const workflow = await load();
@@ -58,8 +72,9 @@ test('ticket workflow renders decodable video, narration and all subtitle cues; 
     assert.match(stderr, /Audio: aac/);
     assert.match(stderr, /Subtitle: mov_text/);
     const { stdout } = await exec(ffmpegPath(), ['-v', 'error', '-i', result.video, '-map', '0:s:0', '-f', 'srt', '-']);
-    for (const step of workflow.steps) assert.ok(stdout.includes(step.narration));
-    assert.equal((await readFile(result.subtitles, 'utf8')).match(/-->/g).length, 7);
+    const captionText = stdout.split('\n').filter(line => line && !/^\d+$/.test(line) && !line.includes('-->')).join(' ').replace(/\s+/g, ' ');
+    assert.equal(captionText, workflow.steps.map(step => step.narration).join(' ').replace(/\s+/g, ' '));
+    assert.ok((await readFile(result.subtitles, 'utf8')).match(/-->/g).length >= 7);
     await assert.rejects(createVideo(workflow, { output: result.video }), /EEXIST/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
@@ -84,7 +99,7 @@ test('existing captions are preserved and video reservation is rolled back', asy
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-test('same engine renders an unrelated profile UI with attribute and role selectors', { timeout: 120000 }, async () => {
+test('same engine renders an unrelated profile UI with attribute and role selectors', { timeout: 300000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 're-omed-profile-'));
   try {
     const workflow = JSON.parse(await readFile(new URL('../examples/profile.json', import.meta.url), 'utf8'));
@@ -95,4 +110,35 @@ test('same engine renders an unrelated profile UI with attribute and role select
     assert.ok(stdout.includes('Your preferences have been updated.'));
     assert.deepEqual((await readdir(root)).sort(), ['profile.mp4', 'profile.srt']);
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('image briefs render independently and preserve source screenshots', { timeout: 300000 }, async () => {
+  const { chromium } = await import('playwright');
+  const { createVideoFromBrief } = await import('../src/index.js');
+  const root = await mkdtemp(join(tmpdir(), 're-omed-images-'));
+  let browser;
+  try {
+    browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
+    await page.setContent('<h1>Desktop settings</h1><button>Save</button>');
+    const image = join(root, 'screen.png');
+    await page.screenshot({ path: image });
+    await browser.close(); browser = undefined;
+    const original = await readFile(image);
+    const result = await createVideoFromBrief({
+      title: 'Desktop preferences', source: 'images', goal: 'save preferences',
+      viewport: { width: 640, height: 480 },
+      steps: [{ action: 'image', file: image, instruction: 'Select Save',
+        region: { x: 10, y: 10, width: 180, height: 80 } }],
+    }, { output: join(root, 'desktop.mp4'), tempRoot: root });
+    assert.equal(result.steps, 1);
+    assert.ok((await stat(result.video)).size > 1000);
+    assert.deepEqual(await readFile(image), original);
+    assert.deepEqual((await readdir(root)).sort(), ['desktop.mp4', 'desktop.srt', 'screen.png']);
+    await assert.rejects(createVideoFromBrief({
+      title: 'Missing', source: 'images',
+      steps: [{ action: 'image', file: join(root, 'missing.png'), instruction: 'Open settings' }],
+    }, { output: join(root, 'failed.mp4'), tempRoot: root }), /Step 1/);
+    assert.deepEqual((await readdir(root)).sort(), ['desktop.mp4', 'desktop.srt', 'screen.png']);
+  } finally { await browser?.close(); await rm(root, { recursive: true, force: true }); }
 });

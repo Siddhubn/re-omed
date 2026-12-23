@@ -2,10 +2,33 @@
   "title": "Update your profile and notification preferences",
   "url": "http://localhost:3000/settings",
   "steps": [
-    { "action": "fill", "selector": "[data-testid=display-name]", "value": "Alex Morgan", "narration": "Enter the name you would like people to see." },
-    { "action": "select", "selector": "#timezone", "value": "Asia/Kolkata", "narration": "Choose your time zone to see local times." },
-    { "action": "click", "selector": "#digest", "narration": "Enable the weekly activity digest." },
-    { "action": "click", "selector": "role=button[name=\"Save changes\"]", "narration": "Save your profile and notification preferences.", "expect": "#saved" },
-    { "action": "screenshot", "narration": "Your preferences have been updated." }
-  ]
+    {
+      "action": "fill",
+      "selector": "[data-testid=display-name]",
+      "value": "Alex Morgan",
+      "narration": "Start by entering the display name you would like other people to see."
+    },
+    {
+      "action": "select",
+      "selector": "#timezone",
+      "value": "Asia/Kolkata",
+      "narration": "Choose your local time zone from the menu. This helps you read times in a familiar format."
+    },
+    {
+      "action": "click",
+      "selector": "#digest",
+      "narration": "Enable the weekly activity digest if you would like a summary of recent activity."
+    },
+    {
+      "action": "click",
+      "selector": "role=button[name=\"Save changes\"]",
+      "narration": "Select Save changes to apply your profile and notification preferences.",
+      "expect": "#saved"
+    },
+    {
+      "action": "screenshot",
+      "narration": "Your preferences have been updated."
+    }
+  ],
+  "voice": "af_heart"
 }

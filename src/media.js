@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import ESpeakNg from 'espeak-ng';
 import bundledFFmpeg from 'ffmpeg-static';
+import { neuralNarrate } from './speech.js';
 
 export function run(command, args, options = {}) {
   return new Promise((resolve, reject) => {
@@ -28,7 +29,9 @@ export function wavDuration(buffer) {
 }
 
 // Each invocation owns its virtual filesystem; no native speech installation needed.
-export async function narrate(text, destination, { voice, speed }) {
+export async function narrate(text, destination, { voice, speed, speechEngine = 'kokoro' }) {
+  if (speechEngine === 'kokoro') return neuralNarrate(text, destination, { voice, speed });
+  if (speechEngine !== 'espeak') throw new Error('Unknown speech engine: ' + speechEngine);
   const engine = await ESpeakNg({
     arguments: ['-v', voice, '-s', String(speed), '-w', 'speech.wav', '--', text],
     print: () => {}, printErr: () => {},
@@ -60,4 +63,17 @@ export async function stitch(directory, count, output) {
     '-map', '0:v', '-map', '0:a', '-map', '1:0', '-c:v', 'copy', '-c:a', 'copy',
     '-c:s', 'mov_text', '-disposition:s:0', 'default', '-metadata:s:s:0', 'title=Walkthrough captions',
     '-movflags', '+faststart', output], { cwd: directory });
+}
+
+// Normalize user-provided screenshots without changing the original files.
+export async function prepareImage(file, destination, viewport, region) {
+  const { resolve } = await import('node:path');
+  const filters = [
+    `scale=${viewport.width}:${viewport.height}:force_original_aspect_ratio=decrease`,
+    `pad=${viewport.width}:${viewport.height}:(ow-iw)/2:(oh-ih)/2:color=black`,
+    'setsar=1',
+  ];
+  if (region) filters.push(`drawbox=x=${region.x}:y=${region.y}:w=${region.width}:h=${region.height}:color=0xf43f5e:t=4`);
+  await run(ffmpegPath(), ['-hide_banner', '-loglevel', 'error', '-y', '-i', resolve(file),
+    '-vf', filters.join(','), '-frames:v', '1', destination]);
 }

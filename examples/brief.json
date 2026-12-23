@@ -1,0 +1,18 @@
+{
+  "title": "Manage application settings",
+  "url": "http://localhost:3000",
+  "goal": "open your account settings",
+  "audience": "new users",
+  "voice": "af_heart",
+  "steps": [
+    {
+      "action": "click",
+      "selector": "role=button[name=\"Settings\"]",
+      "instruction": "Select Settings",
+      "detail": "This opens the account preferences",
+      "outcome": "You can now review the available options",
+      "expect": "#settings"
+    }
+  ],
+  "summary": "Your account settings are ready to review"
+}

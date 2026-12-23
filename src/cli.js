@@ -3,42 +3,78 @@ import { parseArgs } from 'node:util';
 import { readFile, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { constants } from 'node:fs';
-import { createVideo, validateWorkflow } from './index.js';
+import { createVideo, validateWorkflow, composeWorkflow } from './index.js';
+import { setupSpeech } from './speech-model.js';
+import { neuralVoices } from './speech.js';
+import { writeFile } from 'node:fs/promises';
+import { narrate } from './media.js';
 import { run } from './media.js';
 import { record } from './record.js';
 import { plan } from './plan.js';
 
 const help = `re-omed — local narrated browser walkthroughs
 
-  re-omed setup                        Download Chromium (once)
+  re-omed setup [--speech-only|--browser-only]  Install local engines once
+  re-omed voices                       List available neural voices
+  re-omed preview-voice [--voice NAME] [--text TEXT] [-o voice.wav]
+  re-omed generate brief.json [-o video.mp4]  Render a filled brief
+  re-omed compose brief.json [-o workflow.json]  Create a reviewable workflow
   re-omed demo [--example ticket|profile] [-o demo.mp4]  Render a bundled demo
-  re-omed init [-o workflow.json]       Write a generic editable workflow template
+  re-omed init [--brief|--images] [-o workflow.json]       Write a generic editable workflow template
   re-omed record --url URL [-o task.json]  Record a task in a visible browser
   re-omed validate workflow.json       Check a workflow without running it
   re-omed --version                    Show the installed package version
   re-omed run workflow.json [-o tutorial.mp4] [--headed] [--auth auth.json]
-  re-omed plan --url URL --event TEXT --context selectors.txt [-o draft.json]
-              [--model MODEL]         Optional Gemini draft; requires GEMINI_API_KEY
+  re-omed plan --url URL --event TEXT --context brief.json [-o draft.json]
 
 Existing output files are never overwritten. Record and run perform real actions.
 Review workflows and use a demo account. Subtitles are embedded and saved as SRT.
-No API key or service is needed for setup, record, init, demo, validate, or run.
+No API key or hosted service is needed. Setup downloads public local models and Chromium.
 `;
 
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     output: { type: 'string', short: 'o' }, url: { type: 'string' }, event: { type: 'string' },
     context: { type: 'string' }, model: { type: 'string' }, auth: { type: 'string' },
+    'speech-only': { type: 'boolean' }, 'browser-only': { type: 'boolean' }, brief: { type: 'boolean' }, images: { type: 'boolean' },
+    voice: { type: 'string' }, text: { type: 'string' },
     headed: { type: 'boolean' }, example: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
   } });
   const [command, file] = positionals;
   if (values.version) console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
   else if (values.help || !command || command === 'help') console.log(help);
   else if (command === 'setup') {
-    await run(process.execPath, [fileURLToPath(new URL('./cli.js', import.meta.resolve('playwright/package.json'))), 'install', 'chromium']);
-    console.log('Chromium is ready. Try re-omed demo.');
+    if (values['speech-only'] && values['browser-only']) throw new Error('Choose only one setup option');
+    if (!values['speech-only']) {
+      await run(process.execPath, [fileURLToPath(new URL('./cli.js', import.meta.resolve('playwright/package.json'))), 'install', 'chromium']);
+      console.log('Chromium is ready.');
+    }
+    if (!values['browser-only']) console.log('Local speech model ready:', await setupSpeech());
+  } else if (command === 'voices') {
+    console.log(neuralVoices.join('\n'));
+  } else if (command === 'preview-voice') {
+    const output = values.output || 'voice.wav';
+    await writeFile(output, '', { flag: 'wx' });
+    try {
+      await narrate(values.text || 'Welcome. This is a preview of your walkthrough narration.', output,
+        { voice: values.voice || 'af_heart', speed: 145, speechEngine: 'kokoro' });
+    } catch (error) { const { rm } = await import('node:fs/promises'); await rm(output, { force: true }); throw error; }
+    console.log('Voice preview saved:', output);
+  } else if (command === 'compose' || command === 'generate') {
+    const workflow = composeWorkflow(JSON.parse(await readFile(file, 'utf8')));
+    if (command === 'compose') {
+      const output = values.output || 'workflow.json';
+      await writeFile(output, JSON.stringify(workflow, null, 2) + '\n', { flag: 'wx' });
+      console.log('Workflow saved:', output);
+    } else {
+      console.log(JSON.stringify(await createVideo(workflow, { output: values.output || 'walkthrough.mp4',
+        headed: values.headed, storageState: values.auth }), null, 2));
+    }
   } else if (command === 'init') {
-    await copyFile(new URL('../examples/workflow.json', import.meta.url), values.output || 'workflow.json', constants.COPYFILE_EXCL);
+    if (values.brief && values.images) throw new Error('Choose either --brief or --images');
+    const template = values.images ? 'image-brief' : values.brief ? 'brief' : 'workflow';
+    await copyFile(new URL('../examples/' + template + '.json', import.meta.url),
+      values.output || (template === 'workflow' ? 'workflow.json' : 'brief.json'), constants.COPYFILE_EXCL);
     console.log('Template written. Set url and selectors for your application.');
   } else if (command === 'validate') {
     validateWorkflow(JSON.parse(await readFile(file, 'utf8')));

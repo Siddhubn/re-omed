@@ -1,0 +1,20 @@
+{
+  "title": "Desktop application settings",
+  "source": "images",
+  "goal": "update your preferences",
+  "steps": [
+    {
+      "action": "image",
+      "file": "./screenshots/settings.png",
+      "instruction": "Open Settings",
+      "detail": "The preferences are grouped in this panel",
+      "region": { "x": 100, "y": 80, "width": 220, "height": 60 }
+    },
+    {
+      "action": "image",
+      "file": "./screenshots/saved.png",
+      "instruction": "Review the saved preferences",
+      "outcome": "The updated settings are now visible"
+    }
+  ]
+}
