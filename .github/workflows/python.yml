@@ -2,9 +2,9 @@ name: Python package
 on:
   push:
     branches: [main]
-    paths: ['python/**', 'pyproject.toml', 'PYPI.md', 'test/python_wrapper_test.py', '.github/workflows/python.yml']
+    paths: ['python/**', 'pyproject.toml', 'PYPI.md', 'test/python_wrapper_test.py', 'test/bridge_test.py', '.github/workflows/python.yml']
   pull_request:
-    paths: ['python/**', 'pyproject.toml', 'PYPI.md', 'test/python_wrapper_test.py', '.github/workflows/python.yml']
+    paths: ['python/**', 'pyproject.toml', 'PYPI.md', 'test/python_wrapper_test.py', 'test/bridge_test.py', '.github/workflows/python.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,3 +26,6 @@ jobs:
       - run: python -m unittest discover -s test -p python_wrapper_test.py
       - run: re-omed --version
       - run: re-omed --help
+      - run: python -m unittest discover -s test -p bridge_test.py
+      - run: echo '{"protocol":1,"operation":"version"}' | re-omed-api
+        if: runner.os != 'Windows'
