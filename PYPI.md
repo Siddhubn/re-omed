@@ -1,0 +1,32 @@
+# re-omed
+
+Generate narrated walkthrough videos and subtitles from web application workflows. Record the UI, review the workflow, and render locally. No API key is required.
+
+## Python installation
+
+Install **Python 3.9+**, **Node.js 22+**, and **npm**. Then run the following commands once.
+
+```sh
+pip install re-omed
+re-omed setup
+re-omed demo
+```
+
+The Python package provides the `re-omed` command and `python -m re_omed`. On first use, the command installs the bundled JavaScript engine and its open-source npm dependencies in your user cache. It needs internet access for this installation and for downloading Chromium with `re-omed setup`. Subsequent local renders can run offline. Browser and video engines require substantial disk space.
+
+## Your application
+
+```sh
+re-omed record --url http://localhost:3000 -o workflow.json
+# Perform the task, close the browser, and review the saved workflow.
+re-omed validate workflow.json
+re-omed run workflow.json -o walkthrough.mp4
+```
+
+The engine supports ordinary web UI controls. Native desktop/mobile applications and some complex browser interactions remain outside V1's scope. Recording and replay perform real actions, so use a demonstration account. The output includes an MP4 and an SRT file. Temporary captures are removed after rendering or handled failures.
+
+Try `re-omed demo --example profile` for a second example. Run `re-omed --help` for options. The optional Gemini planner requires your own key. Local recording and rendering do not.
+
+Set `RE_OMED_CACHE` to choose the engine cache directory. The Python distribution uses the same engine as the npm package. Node.js and npm remain runtime requirements.
+
+Read the [full documentation](https://github.com/Siddhubn/re-omed#readme), [website](https://siddhubn.github.io/re-omed/), and [license](https://github.com/Siddhubn/re-omed/blob/main/LICENSE). GPL-3.0-or-later.

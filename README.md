@@ -86,6 +86,18 @@ Use Playwright selectors such as `#save`, `[data-testid="save"]`, or `role=butto
 
 ## Use as a dependency
 
+### Python distribution
+
+The Python distribution provides the same CLI through a Python entry point. It requires Python 3.9+, Node.js 22+, and npm. Until the package is published to PyPI, build and install it from the repository root.
+
+```sh
+python -m pip install .
+re-omed setup
+re-omed demo
+```
+
+The first CLI invocation installs the bundled JavaScript engine in the user cache. See [PYPI.md](PYPI.md) for Python installation details.
+
 ```sh
 npm install github:Siddhubn/re-omed#v0.1.1
 npx re-omed setup
