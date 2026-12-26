@@ -1,5 +1,5 @@
 import { cp, chmod, copyFile, mkdir, mkdtemp, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve, basename } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -16,7 +16,8 @@ export async function createPortableBundle(destination) {
     process.platform === 'win32' ? join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'ms-playwright')
       : process.platform === 'darwin' ? join(homedir(), 'Library', 'Caches', 'ms-playwright')
         : join(homedir(), '.cache', 'ms-playwright'));
-  const revision = basename(dirname(dirname(chromium.executablePath()))).split('-').at(-1);
+  const revision = chromium.executablePath().split(sep).find(part => /^chromium-\d+$/.test(part))?.split('-').at(-1);
+  if (!revision) throw new Error('Could not identify the installed Chromium revision.');
   const browserDirs = [`chromium-${revision}`, `chromium_headless_shell-${revision}`];
   const present = await readdir(browserRoot);
   if (browserDirs.some(name => !present.includes(name))) {
