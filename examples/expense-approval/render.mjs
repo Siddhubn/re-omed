@@ -27,13 +27,14 @@ export async function renderExpenseDemo(output, options = {}) {
       output: join(temporary, 'raw.mp4'),
       headed: options.headed,
       onProgress: options.onProgress,
+      signal: options.signal,
     });
     await writeFile(join(temporary, 'captions.ass'), makeAss(await readFile(result.subtitles, 'utf8')));
     await run(ffmpegPath(), ['-hide_banner', '-loglevel', 'error', '-y',
       '-i', 'raw.mp4', '-vf', 'ass=captions.ass', '-map', '0:v:0', '-map', '0:a:0',
       '-map', '0:s:0', '-c:v', 'libx264', '-preset', 'fast', '-crf', '18',
       '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-c:s', 'copy', '-disposition:s:0', '0',
-      '-movflags', '+faststart', 'finished.mp4'], { cwd: temporary });
+      '-movflags', '+faststart', 'finished.mp4'], { cwd: temporary, signal: options.signal });
     await copyFile(join(temporary, 'finished.mp4'), output, constants.COPYFILE_EXCL);
     videoCreated = true;
     await copyFile(result.subtitles, captions, constants.COPYFILE_EXCL);
