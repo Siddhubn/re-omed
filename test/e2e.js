@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import { createVideo } from '../src/index.js';
 import { ffmpegPath, narrate, wavDuration } from '../src/media.js';
 import { record } from '../src/record.js';
+import { installVoice } from '../src/voice-packs.js';
 const exec = promisify(execFile);
 const load = async () => {
   const w = JSON.parse(await readFile(new URL('../examples/ticket.json', import.meta.url), 'utf8'));
@@ -55,6 +56,22 @@ test('neural voices synthesize offline and produce distinct audio', { timeout: 1
     assert.ok(wavDuration(first) > 0.5);
     assert.ok(wavDuration(second) > 0.5);
     assert.notDeepEqual(first, second);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('optional Spanish voice installs explicitly and renders offline', { timeout: 180000 }, async t => {
+  await installVoice('ef_dora');
+  t.mock.method(globalThis, 'fetch', () => { throw new Error('Network access is forbidden during rendering'); });
+  const root = await mkdtemp(join(tmpdir(), 're-omed-spanish-'));
+  try {
+    const image = join(root, 'screen.ppm');
+    await writeFile(image, Buffer.concat([Buffer.from('P6\n320 320\n255\n'), Buffer.alloc(320 * 320 * 3, 80)]));
+    const result = await createVideo({ title: 'Solicitud', source: 'images', voice: 'ef_dora',
+      viewport: { width: 320, height: 320 }, steps: [
+        { action: 'image', file: image, narration: 'Vamos a revisar la solicitud y actualizar su estado.' },
+      ] }, { output: join(root, 'spanish.mp4') });
+    assert.ok((await stat(result.video)).size > 1000);
+    assert.match(await readFile(result.subtitles, 'utf8'), /solicitud/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
