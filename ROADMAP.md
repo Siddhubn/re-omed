@@ -8,6 +8,7 @@
 - Local Kokoro neural voices and optional lightweight eSpeak voices
 - MP4, selectable subtitles, SRT export, and temporary-file cleanup
 - Node.js and Python packages plus a language-neutral JSON process interface
+- Optional portable bundle for the current operating system and CPU architecture
 
 ## Planned
 
