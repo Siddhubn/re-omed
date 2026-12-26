@@ -45,12 +45,15 @@ export function pcmWav(samples, sampleRate = 24000) {
   return data;
 }
 
-export async function neuralNarrate(text, destination, { voice, speed }) {
+export async function neuralNarrate(text, destination, { voice, speed, signal }) {
+  signal?.throwIfAborted();
   if (!neuralVoices.includes(voice)) throw new Error('Unsupported Kokoro voice: ' + voice);
   const model = await getModel();
   const parts = [];
   for (const chunk of speechChunks(text)) {
+    signal?.throwIfAborted();
     const audio = await model.generate(chunk, { voice, speed: speed / 155 });
+    signal?.throwIfAborted();
     if (audio.sampling_rate !== 24000) throw new Error('Unexpected Kokoro sample rate');
     const samples = audio.audio;
     let peak = 0;
@@ -69,5 +72,6 @@ export async function neuralNarrate(text, destination, { voice, speed }) {
   let offset = 0;
   for (const part of parts) { samples.set(part, offset); offset += part.length; }
   await writeFile(destination, pcmWav(samples));
+  signal?.throwIfAborted();
   return length / 24000;
 }
