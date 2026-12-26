@@ -11,6 +11,7 @@
     {
       "action": "click",
       "selector": "#start",
+      "chapter": "Submit an expense",
       "narration": "Welcome to LedgerFlow. We will follow a conference expense from the requester’s first submission through finance approval and the final audit record. Open expense requests to begin."
     },
     {
@@ -56,6 +57,7 @@
     {
       "action": "click",
       "selector": "#switch-review",
+      "chapter": "Review and approve",
       "narration": "The confirmation shows the request is pending. Switch to the reviewer workspace to see the other side of the process.",
       "expect": "#open-request"
     },
@@ -80,6 +82,7 @@
     {
       "action": "click",
       "selector": "#open-audit",
+      "chapter": "Trace the decision",
       "narration": "The approved status confirms the decision. Open the audit trail to verify who approved the request and when.",
       "expect": "#audit"
     },

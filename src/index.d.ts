@@ -6,7 +6,7 @@ export type Action =
   | { action: 'wait'; ms: number }
   | { action: 'screenshot' }
   | { action: 'image'; file: string; region?: Region };
-export type Step = Action & { narration: string; expect?: string };
+export type Step = Action & { narration: string; expect?: string; chapter?: string };
 export interface Workflow {
   title: string;
   url?: string;
