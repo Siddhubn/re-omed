@@ -15,6 +15,7 @@ import { plan } from './plan.js';
 const help = `re-omed — local narrated browser walkthroughs
 
   re-omed setup [--speech-only|--browser-only]  Install local engines once
+  re-omed bundle -o DIRECTORY             Create a portable local bundle after setup
   re-omed voices                       List available neural voices
   re-omed preview-voice [--voice NAME] [--text TEXT] [-o voice.wav]
   re-omed generate brief.json [-o video.mp4]  Render a filled brief
@@ -50,6 +51,9 @@ try {
       console.log('Chromium is ready.');
     }
     if (!values['browser-only']) console.log('Local speech model ready:', await setupSpeech());
+  } else if (command === 'bundle') {
+    const { createPortableBundle } = await import('./bundle.js');
+    console.log('Portable bundle ready:', await createPortableBundle(values.output || 're-omed-portable'));
   } else if (command === 'voices') {
     console.log(neuralVoices.join('\n'));
   } else if (command === 'preview-voice') {
