@@ -1,4 +1,4 @@
-export type NeuralVoice = 'af_heart' | 'af_bella' | 'af_nicole' | 'bf_emma' | 'am_michael' | 'bm_george';
+export type NeuralVoice = 'af_heart' | 'af_bella' | 'af_nicole' | 'bf_emma' | 'am_michael' | 'bm_george' | 'ef_dora';
 export interface Region { x: number; y: number; width: number; height: number }
 export type Action =
   | { action: 'click'; selector: string }

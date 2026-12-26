@@ -4,12 +4,14 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { phonemize } from 'phonemizer';
 import { Tokenizer } from '@huggingface/tokenizers';
+import ESpeakNg from 'espeak-ng';
+import { verifyVoice, voices } from './voice-packs.js';
 
 const styles = new Map();
 
 async function voiceStyle(voice) {
   if (!styles.has(voice)) {
-    const bytes = await readFile(new URL('../voices/' + voice + '.bin', import.meta.url));
+    const bytes = await readFile(await verifyVoice(voice));
     if (bytes.length !== 510 * 256 * 4) throw new Error('Invalid voice pack');
     const style = new Float32Array(bytes.length / 4);
     for (let i = 0; i < style.length; i++) style[i] = bytes.readFloatLE(i * 4);
@@ -19,14 +21,17 @@ async function voiceStyle(voice) {
 }
 
 // Preserve punctuation for phrasing while converting English words to phonemes.
-async function phonemes(text, british) {
+async function phonemes(text, language) {
   const normalized = text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
   const parts = normalized.split(/([;:,.!?…“”"()])/);
   const output = [];
   for (const part of parts) {
     if (!part || /^[;:,.!?…“”"()]$/.test(part)) { output.push(part); continue; }
     if (!part.trim()) { output.push(' '); continue; }
-    const words = (await phonemize(part.trim(), british ? 'en-gb' : 'en-us')).join(' ')
+    const raw = language === 'es' ? (await ESpeakNg({ arguments: ['--phonout', 'generated', '--sep=', '-q', '--ipa=3', '-v', 'es', part.trim()],
+      print: () => {}, printErr: () => {} })).FS.readFile('generated', { encoding: 'utf8' }).trim().replace(/\s+/g, ' ')
+      : (await phonemize(part.trim(), language)).join(' ');
+    const words = raw
       .replace(/ʲ/g, 'j').replace(/r/g, 'ɹ').replace(/x/g, 'k').replace(/ɬ/g, 'l');
     output.push((/^\s/.test(part) ? ' ' : '') + words + (/\s$/.test(part) ? ' ' : ''));
   }
@@ -52,7 +57,8 @@ export async function loadKokoro(directory) {
   );
   return {
     async generate(text, { voice, speed }) {
-      const pronunciation = await phonemes(text, voice.startsWith('b'));
+      const language = voices[voice]?.language === 'es-ES' ? 'es' : voice.startsWith('b') ? 'en-gb' : 'en-us';
+      const pronunciation = await phonemes(text, language);
       const ids = tokenizer.encode(pronunciation).ids;
       if (ids.length > 512) throw new Error('Narration exceeds the Kokoro token limit');
       const styles = await voiceStyle(voice);
