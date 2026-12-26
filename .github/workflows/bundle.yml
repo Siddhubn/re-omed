@@ -1,0 +1,37 @@
+name: Portable bundle
+on:
+  push:
+    branches: [main]
+    paths: ['src/bundle.js', 'src/cli.js', 'BUNDLES.md', '.github/workflows/bundle.yml']
+  pull_request:
+    paths: ['src/bundle.js', 'src/cli.js', 'BUNDLES.md', '.github/workflows/bundle.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node src/cli.js setup --speech-only
+      - run: node src/cli.js bundle -o portable
+      - name: Check portable launcher on Unix
+        if: runner.os != 'Windows'
+        run: ./portable/re-omed --version && ./portable/re-omed preview-voice --text 'Portable walkthrough.' -o preview.wav
+      - name: Check portable launcher on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\portable\re-omed.cmd --version
+          .\portable\re-omed.cmd preview-voice --text "Portable walkthrough." -o preview.wav

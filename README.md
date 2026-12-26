@@ -32,6 +32,10 @@ re-omed setup
 
 Setup downloads Chromium and a pinned, checksum-verified public Kokoro model. Allow several GB for dependencies, browser, model, and working files. The model is approximately 92 MB. The CPU runtime and voice packs add substantial installation size. After setup, rendering can run offline when the target application is local.
 
+## Optional portable bundle
+
+After `re-omed setup`, run `re-omed bundle -o ./re-omed-portable` to create a directory that includes Node.js, the local model, Chromium, and dependencies for the current operating system and CPU architecture. It runs after extraction without a separate Node.js or npm install. Bundles are large. The development Linux bundle was about 1.8 GB. See [BUNDLES.md](BUNDLES.md) for setup, offline use, and platform limits.
+
 ## Fill a template and generate
 
 ```sh
