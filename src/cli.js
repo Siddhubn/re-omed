@@ -6,6 +6,7 @@ import { constants } from 'node:fs';
 import { createVideo, validateWorkflow, composeWorkflow } from './index.js';
 import { setupSpeech } from './speech-model.js';
 import { neuralVoices } from './speech.js';
+import { voices, installVoice, verifyVoice } from './voice-packs.js';
 import { writeFile } from 'node:fs/promises';
 import { narrate } from './media.js';
 import { run } from './media.js';
@@ -17,6 +18,7 @@ const help = `re-omed — local narrated browser walkthroughs
   re-omed setup [--speech-only|--browser-only]  Install local engines once
   re-omed bundle -o DIRECTORY             Create a portable local bundle after setup
   re-omed voices                       List available neural voices
+  re-omed install-voice NAME          Install an optional local voice pack
   re-omed preview-voice [--voice NAME] [--text TEXT] [-o voice.wav]
   re-omed generate brief.json [-o video.mp4]  Render a filled brief
   re-omed compose brief.json [-o workflow.json]  Create a reviewable workflow
@@ -63,7 +65,13 @@ try {
     const { createPortableBundle } = await import('./bundle.js');
     console.log('Portable bundle ready:', await createPortableBundle(values.output || 're-omed-portable'));
   } else if (command === 'voices') {
-    console.log(neuralVoices.join('\n'));
+    for (const name of neuralVoices) {
+      const status = await verifyVoice(name).then(() => 'ready', () => 'install with re-omed install-voice ' + name);
+      console.log(`${name}\t${voices[name].language}\t${status}`);
+    }
+  } else if (command === 'install-voice') {
+    if (!file) throw new Error('install-voice requires a voice name');
+    console.log('Voice pack ready:', await installVoice(file));
   } else if (command === 'preview-voice') {
     const output = values.output || 'voice.wav';
     await writeFile(output, '', { flag: 'wx' });
