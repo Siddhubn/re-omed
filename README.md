@@ -97,7 +97,7 @@ re-omed generate image-brief.json -o desktop.mp4
 }
 ```
 
-Images are fitted to the viewport with padding. Optional `region` coordinates refer to the fitted output viewport. Paths resolve from the process working directory. Redact sensitive information in source images beforehand. Original images are preserved. Native UI automation and screenshot capture are the caller's responsibility.
+Images are fitted to the viewport with padding. Optional `region` coordinates refer to the fitted output viewport. Paths resolve from the process working directory. Redact sensitive information in source images beforehand. Original images are preserved. Optional desktop adapters can capture a selected window for review. See [DESKTOP.md](DESKTOP.md) for platform tools and permissions.
 
 ## Voices
 
