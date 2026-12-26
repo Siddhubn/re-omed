@@ -24,6 +24,9 @@ export interface VideoOptions {
   storageState?: string;
   timeout?: number;
   tempRoot?: string;
+  workDir?: string;
+  resume?: boolean;
+  signal?: AbortSignal;
   onProgress?: (progress: { step: number; total: number }) => void;
 }
 export interface VideoResult {

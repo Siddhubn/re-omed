@@ -6,6 +6,7 @@ import { neuralNarrate } from './speech.js';
 
 export function run(command, args, options = {}) {
   return new Promise((resolve, reject) => {
+    options.signal?.throwIfAborted();
     const child = spawn(command, args, { ...options, stdio: ['ignore', 'ignore', 'pipe'] });
     let error = '';
     child.stderr.on('data', data => { error = (error + data).slice(-6000); });
@@ -29,14 +30,16 @@ export function wavDuration(buffer) {
 }
 
 // Each invocation owns its virtual filesystem; no native speech installation needed.
-export async function narrate(text, destination, { voice, speed, speechEngine = 'kokoro' }) {
-  if (speechEngine === 'kokoro') return neuralNarrate(text, destination, { voice, speed });
+export async function narrate(text, destination, { voice, speed, speechEngine = 'kokoro', signal }) {
+  signal?.throwIfAborted();
+  if (speechEngine === 'kokoro') return neuralNarrate(text, destination, { voice, speed, signal });
   if (speechEngine !== 'espeak') throw new Error('Unknown speech engine: ' + speechEngine);
   const engine = await ESpeakNg({
     arguments: ['-v', voice, '-s', String(speed), '-w', 'speech.wav', '--', text],
     print: () => {}, printErr: () => {},
   });
   const wav = Buffer.from(engine.FS.readFile('speech.wav'));
+  signal?.throwIfAborted();
   await writeFile(destination, wav);
   return wavDuration(wav);
 }
@@ -47,7 +50,7 @@ export function ffmpegPath() {
   return path;
 }
 
-export async function renderSegment(directory, index, duration, focus, viewport = { width: 1280, height: 720 }, chapter) {
+export async function renderSegment(directory, index, duration, focus, viewport = { width: 1280, height: 720 }, chapter, signal) {
   const videoFilter = focus
     ? `zoompan=z='min(zoom+0.0008,1.10)':x='(iw-iw/zoom)*${focus.x}':y='(ih-ih/zoom)*${focus.y}':d=1:s=${viewport.width}x${viewport.height}:fps=25,drawbox=x='(iw-18)/2+(${focus.x}*iw-(iw-18)/2)*min(t/0.45\\,1)':y='(ih-18)/2+(${focus.y}*ih-(ih-18)/2)*min(t/0.45\\,1)':w=18:h=18:color=white@0.95:t=fill,drawbox=x='(iw-26)/2+(${focus.x}*iw-(iw-26)/2)*min(t/0.45\\,1)':y='(ih-26)/2+(${focus.y}*ih-(ih-26)/2)*min(t/0.45\\,1)':w=26:h=26:color=0xf43f5e@0.95:t=3`
     : 'null';
@@ -61,20 +64,20 @@ export async function renderSegment(directory, index, duration, focus, viewport 
     '-t', String(duration), '-vf', `${videoFilter}${chapterFilter},pad=ceil(iw/2)*2:ceil(ih/2)*2`,
     '-af', 'apad', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage',
     '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ar', '44100', '-ac', '1',
-    `${index}.mp4`], { cwd: directory });
+    `${index}.mp4`], { cwd: directory, signal });
 }
 
-export async function stitch(directory, count, output) {
+export async function stitch(directory, count, output, signal) {
   await writeFile(`${directory}/clips.txt`, Array.from({ length: count }, (_, i) => `file '${i}.mp4'`).join('\n'));
   await run(ffmpegPath(), ['-hide_banner', '-loglevel', 'error', '-y',
     '-f', 'concat', '-safe', '1', '-i', 'clips.txt', '-i', 'captions.srt',
     '-map', '0:v', '-map', '0:a', '-map', '1:0', '-c:v', 'copy', '-c:a', 'copy',
     '-c:s', 'mov_text', '-disposition:s:0', 'default', '-metadata:s:s:0', 'title=Walkthrough captions',
-    '-movflags', '+faststart', output], { cwd: directory });
+    '-movflags', '+faststart', output], { cwd: directory, signal });
 }
 
 // Normalize user-provided screenshots without changing the original files.
-export async function prepareImage(file, destination, viewport, region) {
+export async function prepareImage(file, destination, viewport, region, signal) {
   const { resolve } = await import('node:path');
   const filters = [
     `scale=${viewport.width}:${viewport.height}:force_original_aspect_ratio=decrease`,
@@ -83,5 +86,5 @@ export async function prepareImage(file, destination, viewport, region) {
   ];
   if (region) filters.push(`drawbox=x=${region.x}:y=${region.y}:w=${region.width}:h=${region.height}:color=0xf43f5e:t=4`);
   await run(ffmpegPath(), ['-hide_banner', '-loglevel', 'error', '-y', '-i', resolve(file),
-    '-vf', filters.join(','), '-frames:v', '1', destination]);
+    '-vf', filters.join(','), '-frames:v', '1', destination], { signal });
 }

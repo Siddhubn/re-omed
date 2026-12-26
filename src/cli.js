@@ -26,6 +26,7 @@ const help = `re-omed — local narrated browser walkthroughs
   re-omed validate workflow.json       Check a workflow without running it
   re-omed --version                    Show the installed package version
   re-omed run workflow.json [-o tutorial.mp4] [--headed] [--auth auth.json]
+      [--work-dir DIRECTORY] [--resume]
   re-omed plan --url URL --event TEXT --context brief.json [-o draft.json]
 
 Existing output files are never overwritten. Record and run perform real actions.
@@ -37,11 +38,18 @@ try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     output: { type: 'string', short: 'o' }, url: { type: 'string' }, event: { type: 'string' },
     context: { type: 'string' }, model: { type: 'string' }, auth: { type: 'string' },
+    'work-dir': { type: 'string' }, resume: { type: 'boolean' },
     'speech-only': { type: 'boolean' }, 'browser-only': { type: 'boolean' }, brief: { type: 'boolean' }, images: { type: 'boolean' },
     voice: { type: 'string' }, text: { type: 'string' },
     headed: { type: 'boolean' }, example: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
   } });
   const [command, file] = positionals;
+  const controller = new AbortController();
+  if (['run', 'generate', 'demo'].includes(command)) process.once('SIGINT', () => {
+    controller.abort(new Error('Cancelled. Resume with --work-dir DIRECTORY --resume.'));
+    process.exitCode = 130;
+  });
+  const renderOptions = { signal: controller.signal, workDir: values['work-dir'], resume: values.resume };
   if (values.version) console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
   else if (values.help || !command || command === 'help') console.log(help);
   else if (command === 'setup') {
@@ -72,7 +80,7 @@ try {
       console.log('Workflow saved:', output);
     } else {
       console.log(JSON.stringify(await createVideo(workflow, { output: values.output || 'walkthrough.mp4',
-        headed: values.headed, storageState: values.auth }), null, 2));
+        headed: values.headed, storageState: values.auth, ...renderOptions }), null, 2));
     }
   } else if (command === 'init') {
     if (values.brief && values.images) throw new Error('Choose either --brief or --images');
@@ -84,9 +92,11 @@ try {
     validateWorkflow(JSON.parse(await readFile(file, 'utf8')));
     console.log('Workflow is valid. Selectors are checked during execution.');
   } else if (command === 'demo' && (!values.example || values.example === 'expense')) {
+    if (values['work-dir'] || values.resume) throw new Error('The featured demo does not support resume. Use run or generate for resumable rendering.');
     const { renderExpenseDemo } = await import('../examples/expense-approval/render.mjs');
     const result = await renderExpenseDemo(values.output || 'demo.mp4', {
       headed: values.headed,
+      signal: controller.signal,
       onProgress: ({ step, total }) => console.log(`Rendering step ${step}/${total}…`),
     });
     console.log(JSON.stringify(result, null, 2));
@@ -97,7 +107,7 @@ try {
     const workflow = JSON.parse(await readFile(command === 'demo' ? new URL(`../examples/${example}.json`, import.meta.url) : file, 'utf8'));
     if (command === 'demo') workflow.url = new URL(`../examples/${examples[example]}`, import.meta.url).href;
     const result = await createVideo(workflow, { output: values.output || (command === 'demo' ? 'demo.mp4' : 'walkthrough.mp4'),
-      headed: values.headed, storageState: values.auth,
+      headed: values.headed, storageState: values.auth, ...renderOptions,
       onProgress: ({ step, total }) => console.log(`Rendering step ${step}/${total}…`) });
     console.log(JSON.stringify(result, null, 2));
   } else if (command === 'record') {
@@ -110,5 +120,5 @@ try {
   } else throw new Error(`Unknown command: ${command}. Use re-omed --help.`);
 } catch (error) {
   console.error(`re-omed: ${error.message}`);
-  process.exitCode = 1;
+  if (process.exitCode !== 130) process.exitCode = 1;
 }

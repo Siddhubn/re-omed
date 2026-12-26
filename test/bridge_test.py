@@ -3,9 +3,11 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 import unittest
 
 from re_omed import _engine
+from re_omed.api import render
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,6 +55,22 @@ class BridgeTests(unittest.TestCase):
         code, response = self.request({"protocol": 1, "operation": "version"})
         self.assertEqual(code, 0)
         self.assertEqual(response["result"]["engine"], "0.2.1")
+
+    def test_python_render_accepts_work_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            image = root / "screen.ppm"
+            image.write_bytes(b"P6\n320 320\n255\n" + bytes([80, 100, 120]) * (320 * 320))
+            work = root / "work"
+            output = root / "video.mp4"
+            result = render({
+                "title": "Desktop", "source": "images", "speechEngine": "espeak", "voice": "en-us",
+                "viewport": {"width": 320, "height": 320},
+                "steps": [{"action": "image", "file": str(image), "narration": "Open settings."}],
+            }, output, workDir=str(work))
+            self.assertEqual(result["steps"], 1)
+            self.assertTrue(output.is_file())
+            self.assertFalse(work.exists())
 
 
 if __name__ == "__main__":

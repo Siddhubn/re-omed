@@ -17,7 +17,7 @@ try {
   } else if (request.operation === 'render' || request.operation === 'generate') {
     const options = request.options || {};
     if (typeof options.output !== 'string' || !options.output) throw new Error('An output MP4 path is required');
-    const allowed = ['output', 'timeout', 'headed', 'storageState', 'tempRoot'];
+    const allowed = ['output', 'timeout', 'headed', 'storageState', 'tempRoot', 'workDir', 'resume'];
     for (const key of Object.keys(options)) if (!allowed.includes(key)) throw new Error('Unknown option: ' + key);
     result = request.operation === 'generate'
       ? await engine.createVideoFromBrief(request.brief, options)
