@@ -8,6 +8,7 @@ import { narrate, prepareImage, renderSegment, stitch } from './media.js';
 import { renderIdentity, readRenderState, saveRenderState } from './render-state.js';
 export { validateWorkflow } from './workflow.js';
 export { composeWorkflow } from './compose.js';
+export { desktopAdapter, saveDesktopWorkflow } from './desktop.js';
 
 /** Create an MP4 and SRT. Actions run against the real application. */
 export async function createVideo(input, options = {}) {

@@ -1,5 +1,15 @@
 export type NeuralVoice = 'af_heart' | 'af_bella' | 'af_nicole' | 'bf_emma' | 'am_michael' | 'bm_george';
 export interface Region { x: number; y: number; width: number; height: number }
+export interface DesktopAdapter {
+  platform: string;
+  available(): Promise<{ available: boolean; reason?: string }>;
+  listWindows(): Promise<{ id: string; owner: string; title: string }[]>;
+  captureWindow(id: string, destination: string): Promise<string>;
+  listControls(id: string): Promise<{ name: string; role: string }[]>;
+}
+export function desktopAdapter(platform?: string): DesktopAdapter;
+export function saveDesktopWorkflow(captures: { file: string; narration: string; region?: Region }[],
+  destination: string, options?: { title?: string; voice?: string }): Promise<Workflow>;
 export type Action =
   | { action: 'click'; selector: string }
   | { action: 'fill' | 'select' | 'press'; selector: string; value: string }

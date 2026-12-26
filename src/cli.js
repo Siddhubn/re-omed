@@ -16,6 +16,8 @@ const help = `re-omed — local narrated browser walkthroughs
 
   re-omed setup [--speech-only|--browser-only]  Install local engines once
   re-omed bundle -o DIRECTORY             Create a portable local bundle after setup
+  re-omed desktop windows|controls|capture [--window ID] [-o screen.png]
+  re-omed desktop workflow captures.json [-o workflow.json]
   re-omed voices                       List available neural voices
   re-omed preview-voice [--voice NAME] [--text TEXT] [-o voice.wav]
   re-omed generate brief.json [-o video.mp4]  Render a filled brief
@@ -38,6 +40,7 @@ try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     output: { type: 'string', short: 'o' }, url: { type: 'string' }, event: { type: 'string' },
     context: { type: 'string' }, model: { type: 'string' }, auth: { type: 'string' },
+    window: { type: 'string' },
     'work-dir': { type: 'string' }, resume: { type: 'boolean' },
     'speech-only': { type: 'boolean' }, 'browser-only': { type: 'boolean' }, brief: { type: 'boolean' }, images: { type: 'boolean' },
     voice: { type: 'string' }, text: { type: 'string' },
@@ -52,6 +55,21 @@ try {
   const renderOptions = { signal: controller.signal, workDir: values['work-dir'], resume: values.resume };
   if (values.version) console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
   else if (values.help || !command || command === 'help') console.log(help);
+  else if (command === 'desktop') {
+    const { desktopAdapter, saveDesktopWorkflow } = await import('./desktop.js');
+    if (file === 'workflow') {
+      const captures = positionals[2];
+      if (!captures) throw new Error('desktop workflow requires captures.json');
+      await saveDesktopWorkflow(JSON.parse(await readFile(captures, 'utf8')), values.output || 'workflow.json');
+      console.log('Image workflow saved. Review screenshots and narration before rendering.');
+    } else {
+      const adapter = desktopAdapter();
+      if (file === 'windows') console.log(JSON.stringify(await adapter.listWindows(), null, 2));
+      else if (file === 'controls' && values.window) console.log(JSON.stringify(await adapter.listControls(values.window), null, 2));
+      else if (file === 'capture' && values.window) console.log('Capture saved:', await adapter.captureWindow(values.window, values.output || 'screen.png'));
+      else throw new Error('Use desktop windows, desktop controls --window ID, or desktop capture --window ID -o screen.png');
+    }
+  }
   else if (command === 'setup') {
     if (values['speech-only'] && values['browser-only']) throw new Error('Choose only one setup option');
     if (!values['speech-only']) {
