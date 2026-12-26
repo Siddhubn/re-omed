@@ -13,7 +13,7 @@ test('focused segment adds a moving pointer and zoom while preserving video dime
   try {
     await run(ffmpegPath(), ['-f', 'lavfi', '-i', 'color=c=0x204060:s=640x360', '-frames:v', '1', '0.png'], { cwd: root });
     await run(ffmpegPath(), ['-f', 'lavfi', '-i', 'sine=frequency=440:duration=1.2', '-ar', '44100', '0.wav'], { cwd: root });
-    await renderSegment(root, 0, 1.2, { x: 0.72, y: 0.48 }, { width: 640, height: 360 });
+    await renderSegment(root, 0, 1.2, { x: 0.72, y: 0.48 }, { width: 640, height: 360 }, 'Review request');
     const { stderr } = await exec(ffmpegPath(), ['-hide_banner', '-i', '0.mp4', '-map', '0:v', '-f', 'null', '-'], { cwd: root });
     assert.match(stderr, /640x360/);
     assert.ok((await readFile(join(root, '0.mp4'))).length > 10000);

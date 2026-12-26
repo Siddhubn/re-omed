@@ -47,13 +47,18 @@ export function ffmpegPath() {
   return path;
 }
 
-export async function renderSegment(directory, index, duration, focus, viewport = { width: 1280, height: 720 }) {
+export async function renderSegment(directory, index, duration, focus, viewport = { width: 1280, height: 720 }, chapter) {
   const videoFilter = focus
     ? `zoompan=z='min(zoom+0.0008,1.10)':x='(iw-iw/zoom)*${focus.x}':y='(ih-ih/zoom)*${focus.y}':d=1:s=${viewport.width}x${viewport.height}:fps=25,drawbox=x='(iw-18)/2+(${focus.x}*iw-(iw-18)/2)*min(t/0.45\\,1)':y='(ih-18)/2+(${focus.y}*ih-(ih-18)/2)*min(t/0.45\\,1)':w=18:h=18:color=white@0.95:t=fill,drawbox=x='(iw-26)/2+(${focus.x}*iw-(iw-26)/2)*min(t/0.45\\,1)':y='(ih-26)/2+(${focus.y}*ih-(ih-26)/2)*min(t/0.45\\,1)':w=26:h=26:color=0xf43f5e@0.95:t=3`
     : 'null';
+  if (chapter) {
+    const safe = chapter.replace(/[{}\\]/g, '').replace(/[\r\n]/g, ' ');
+    await writeFile(`${directory}/${index}-chapter.ass`, `[Script Info]\nScriptType: v4.00+\nPlayResX: ${viewport.width}\nPlayResY: ${viewport.height}\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Title,Arial,${Math.max(28, Math.round(viewport.height / 16))},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,32,32,0,1\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:00.00,0:00:02.00,Title,,0,0,0,,${safe}\n`);
+  }
+  const chapterFilter = chapter ? `,drawbox=x=0:y=0:w=iw:h=ih:color=0x101820:t=fill:enable='lt(t\\,2)',ass=${index}-chapter.ass` : '';
   await run(ffmpegPath(), ['-hide_banner', '-loglevel', 'error', '-y',
     '-loop', '1', '-framerate', '25', '-i', `${index}.png`, '-i', `${index}.wav`,
-    '-t', String(duration), '-vf', `${videoFilter},pad=ceil(iw/2)*2:ceil(ih/2)*2`,
+    '-t', String(duration), '-vf', `${videoFilter}${chapterFilter},pad=ceil(iw/2)*2:ceil(ih/2)*2`,
     '-af', 'apad', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage',
     '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ar', '44100', '-ac', '1',
     `${index}.mp4`], { cwd: directory });

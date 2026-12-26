@@ -50,7 +50,7 @@ export async function createVideo(input, options = {}) {
         // Quantize to the video frame rate so subtitle boundaries match clips.
         const duration = Math.ceil((seconds + 0.6) * 25) / 25;
         segments.push({ duration, narration: step.narration });
-        await renderSegment(temporary, index, duration, focus, workflow.viewport);
+        await renderSegment(temporary, index, duration, focus, workflow.viewport, step.chapter);
         await rm(`${temporary}/${index}.png`);
         await rm(`${temporary}/${index}.wav`);
       } catch (error) { throw new Error(`Step ${index + 1} (${step.action}) failed: ${error.message}`, { cause: error }); }

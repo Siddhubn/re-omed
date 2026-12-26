@@ -42,6 +42,7 @@ export function validateWorkflow(input) {
           x + width > w.viewport.width || y + height > w.viewport.height) fail('invalid image highlight region');
       }
     }
+    if (step.chapter !== undefined && (typeof step.chapter !== 'string' || !step.chapter.trim() || step.chapter.length > 120)) fail('chapter must be 1–120 characters');
     if (typeof step.narration !== 'string' || !step.narration.trim() || step.narration.length > 2000) fail('provide narration of 1–2000 characters');
     if (!['wait', 'screenshot', 'image'].includes(step.action) && (typeof step.selector !== 'string' || !step.selector)) fail('selector is required');
     if (['fill', 'select', 'press'].includes(step.action) && typeof step.value !== 'string') fail('value is required');
