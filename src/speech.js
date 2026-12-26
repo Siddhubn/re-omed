@@ -1,7 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { modelDirectory, verifySpeech } from './speech-model.js';
+import { verifyVoice, voices } from './voice-packs.js';
 
-export const neuralVoices = ['af_heart', 'af_bella', 'af_nicole', 'bf_emma', 'am_michael', 'bm_george'];
+export const neuralVoices = Object.keys(voices);
 let modelPromise;
 
 async function getModel() {
@@ -48,6 +49,7 @@ export function pcmWav(samples, sampleRate = 24000) {
 export async function neuralNarrate(text, destination, { voice, speed, signal }) {
   signal?.throwIfAborted();
   if (!neuralVoices.includes(voice)) throw new Error('Unsupported Kokoro voice: ' + voice);
+  await verifyVoice(voice);
   const model = await getModel();
   const parts = [];
   for (const chunk of speechChunks(text)) {

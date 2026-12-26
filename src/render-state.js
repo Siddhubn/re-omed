@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { readFile, writeFile, rename, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { modelRevision, verifySpeech } from './speech-model.js';
+import { verifyVoice } from './voice-packs.js';
 
 async function fileHash(file) {
   const hash = createHash('sha256');
@@ -17,8 +18,7 @@ export async function renderIdentity(workflow) {
   if (workflow.speechEngine === 'kokoro') await verifySpeech();
   return createHash('sha256').update(JSON.stringify({ workflow, images,
     model: workflow.speechEngine === 'kokoro' ? modelRevision : null,
-    voice: workflow.speechEngine === 'kokoro'
-      ? await fileHash(new URL(`../voices/${workflow.voice}.bin`, import.meta.url)) : null })).digest('hex');
+    voice: workflow.speechEngine === 'kokoro' ? await fileHash(await verifyVoice(workflow.voice)) : null })).digest('hex');
 }
 
 export async function readRenderState(directory, identity, workflow) {

@@ -1,0 +1,7 @@
+# Local voices
+
+`re-omed voices` lists names, language identifiers, and installation status. Six English Kokoro voices ship with the package. `ef_dora` is an optional Spanish pack of 522,240 bytes. Install it explicitly with `re-omed install-voice ef_dora`. The installer downloads the pack from a pinned public Kokoro revision and checks its SHA-256 before storing it beside the local model. Rendering does not download anything.
+
+Set `"voice": "ef_dora"` in the same workflow or brief format used by English voices. Spanish narration text is phonemized locally with the bundled eSpeak NG engine and synthesized with Kokoro. Preview with `re-omed preview-voice --voice ef_dora --text "Vamos a revisar la solicitud." -o spanish.wav`. A missing or corrupt pack reports the install command. Portable bundles created after installing the pack include it automatically. eSpeak remains available with `"speechEngine": "espeak"` for its supported languages and a smaller setup.
+
+The included and optional Kokoro assets use Apache-2.0. The pinned model source is [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231), and upstream voice notes are [hexgrad/Kokoro-82M VOICES.md](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md). eSpeak NG is GPL-3.0-or-later. See [THIRD_PARTY.md](THIRD_PARTY.md) and [voices/NOTICE](voices/NOTICE). The Spanish voice has limited upstream training data, so review its pronunciation before publishing a video.
