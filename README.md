@@ -111,6 +111,8 @@ re-omed preview-voice --voice af_nicole --text "Welcome to the dashboard." -o ni
 
 Supported neural voices include `af_heart`, `af_bella`, `af_nicole`, `bf_emma`, `am_michael`, and `bm_george`. Set `voice` and optionally `speed` in the workflow or brief. Speed defaults to 145 and accepts 80–300, scaled from the eSpeak words-per-minute convention. English is supported by the curated neural voices.
 
+For Spanish narration, run `re-omed install-voice ef_dora`, then set `"voice": "ef_dora"` and provide Spanish text. The optional pack is about 510 KiB and synthesis works offline after installation. See [VOICES.md](VOICES.md) for language metadata, previews, and licenses.
+
 For lightweight synthesis or other eSpeak languages, set `"speechEngine": "espeak", "voice": "hi"`. Use `re-omed setup --browser-only` to skip the neural model download. Legacy eSpeak voice names remain supported. Existing `en-us` and `en-gb` workflows now use the corresponding default neural voices unless `speechEngine` is explicitly set to `espeak`.
 
 ## Browser workflows

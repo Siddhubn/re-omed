@@ -2,3 +2,7 @@ Kokoro voice packs
 Source: https://github.com/hexgrad/kokoro and kokoro-js 1.2.1
 License: Apache-2.0, see LICENSE
 The six unmodified voice packs are distributed by the Kokoro project.
+The optional Spanish ef_dora pack is downloaded only when requested from
+onnx-community/Kokoro-82M-v1.0-ONNX at revision 1939ad2a8e416c0acfeecc08a694d14ef25f2231.
+Its SHA-256 is f66ec66bd295acb18372e37008533a9a3228483ccd294e7538d5d9294ac9a532.
+The upstream Kokoro model and voices are Apache-2.0.
