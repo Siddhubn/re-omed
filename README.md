@@ -11,6 +11,10 @@
 
 re-omed captures web interfaces through Playwright or turns supplied screenshots from any platform into videos. Kokoro generates neural narration on your CPU. FFmpeg assembles MP4 and subtitle tracks. No account, API key, paid service, hosted inference, or free-tier quota is required.
 
+## New in 0.3.0
+
+The [refreshed expense approval video](docs/assets/expense-demo.mp4) shows chapter cards, focus zoom, pointer guidance, local narration, and captions. You can also [resume an interrupted render](RESUME.md), [draft steps from a browser page](INSPECT.md), [install a Spanish voice pack](VOICES.md), [capture desktop windows locally](DESKTOP.md), or [build a portable bundle](BUNDLES.md). These paths use the same workflow and video engine.
+
 ## Install
 
 Node.js 22+ and npm are required. Python 3.9+ is also required for the Python distribution.
