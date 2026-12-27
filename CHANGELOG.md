@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-12-28
+
+- Add focus zoom, pointer guidance, and chapter cards to browser and image walkthroughs.
+- Add portable bundles with Node.js, Chromium, and the local speech model for the current platform.
+- Add cancellation and resumable rendering with verified clips and source checks.
+- Add local browser inspection that creates review-gated workflow drafts.
+- Add an optional, checksum-verified Spanish Kokoro voice pack with offline rendering.
+- Add optional native desktop window capture adapters and image workflow export.
+- Refresh the featured expense approval video using the current renderer, chapter cards, and visible captions.
+
 ## 0.2.1 — 2026-12-23
 
 - Feature the 14-step expense approval walkthrough with local neural narration and visible captions.

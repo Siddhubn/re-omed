@@ -4,7 +4,7 @@
 
 **Turn a filled walkthrough brief into a narrated video with captions, locally.**
 
-[Website](https://siddhubn.github.io/re-omed/) · [npm](https://www.npmjs.com/package/re-omed) · [PyPI](https://pypi.org/project/re-omed/) · [Language integrations](INTEGRATION.md) · [Contributing](CONTRIBUTING.md)
+[Website](https://siddhubn.github.io/re-omed/) · [Watch the demo](docs/assets/expense-demo.mp4) · [npm](https://www.npmjs.com/package/re-omed) · [PyPI](https://pypi.org/project/re-omed/) · [Language integrations](INTEGRATION.md) · [Contributing](CONTRIBUTING.md)
 
 [![Tests](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/test.yml)
 [![Python](https://github.com/Siddhubn/re-omed/actions/workflows/python.yml/badge.svg)](https://github.com/Siddhubn/re-omed/actions/workflows/python.yml)
@@ -21,7 +21,7 @@ re-omed setup
 re-omed demo
 ```
 
-The default demo recreates the [expense approval walkthrough](https://siddhubn.github.io/re-omed/#demo), with 14 narrated steps and visible captions. It may take several minutes to render. Use `re-omed demo --example ticket` or `--example profile` for shorter examples.
+The default demo recreates the [expense approval walkthrough](https://siddhubn.github.io/re-omed/#demo), with 14 narrated steps, chapter cards, focus guidance, and visible captions. The video was refreshed for version 0.3.0. It may take several minutes to render. Use `re-omed demo --example ticket` or `--example profile` for shorter examples.
 
 Or install inside a Node project with `npm install re-omed`. Use `npx re-omed setup` and `npx re-omed generate brief.json`.
 
