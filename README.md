@@ -122,6 +122,8 @@ re-omed validate workflow.json
 re-omed run workflow.json -o walkthrough.mp4
 ```
 
+To begin from a visible page rather than writing every selector, run `re-omed inspect --url http://localhost:3000 --goal "click Settings then click Save" -o draft.json`. It creates a local, review-gated draft and reports ambiguous or hidden controls. See [INSPECT.md](INSPECT.md) for supported goal phrases and how to approve the draft.
+
 Supported actions are `click`, `fill`, `select`, `press`, `wait`, and `screenshot`. Use stable Playwright selectors such as `#save` or `role=button[name="Save"]`. Add `expect` to wait for a visible result. Recording supports ordinary main-frame controls. Popups, iframes, drag-and-drop, uploads, and complex canvas controls need manual workflows or supplied images.
 
 Use `--auth auth.json` for a Playwright storage state. Password fields in recordings are masked and use `${RE_OMED_PASSWORD}` placeholders. Other values are stored in the workflow. Review workflows before sharing or replaying. Browser `mask` selectors hide matching elements in captures. Never put secrets in narration.

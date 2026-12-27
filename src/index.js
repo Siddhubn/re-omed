@@ -8,11 +8,15 @@ import { narrate, prepareImage, renderSegment, stitch } from './media.js';
 import { renderIdentity, readRenderState, saveRenderState } from './render-state.js';
 export { validateWorkflow } from './workflow.js';
 export { composeWorkflow } from './compose.js';
+export { inspectPage, draftFromInspection, inspectWorkflow } from './inspect.js';
 
 /** Create an MP4 and SRT. Actions run against the real application. */
 export async function createVideo(input, options = {}) {
   if (options.resume && !options.workDir) throw new Error('Resume requires workDir');
   options.signal?.throwIfAborted();
+  if (input?.draftReview && (input.draftReview.approved !== true || input.draftReview.unresolved?.length)) {
+    throw new Error('Review the inspected draft, resolve its flagged controls, then set draftReview.approved to true before rendering.');
+  }
   const workflow = validateWorkflow(input);
   const output = resolve(options.output || 'walkthrough.mp4');
   if (!output.endsWith('.mp4')) throw new Error('Output must end with .mp4');

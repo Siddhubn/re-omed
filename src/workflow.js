@@ -4,6 +4,10 @@ export function validateWorkflow(input) {
   const w = structuredClone(input);
   if (!w || typeof w !== 'object' || Array.isArray(w)) throw new Error('Workflow must be an object');
   if (typeof w.title !== 'string' || !w.title.trim()) throw new Error('Workflow needs a title');
+  if (w.draftReview !== undefined && (typeof w.draftReview !== 'object' ||
+    typeof w.draftReview.approved !== 'boolean' || !Array.isArray(w.draftReview.unresolved))) {
+    throw new Error('draftReview needs approved and unresolved fields');
+  }
   w.source ??= 'browser';
   if (!['browser', 'images'].includes(w.source)) throw new Error('Invalid workflow source');
   if (w.source === 'browser') {

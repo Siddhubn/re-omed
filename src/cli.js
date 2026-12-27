@@ -3,7 +3,7 @@ import { parseArgs } from 'node:util';
 import { readFile, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { constants } from 'node:fs';
-import { createVideo, validateWorkflow, composeWorkflow } from './index.js';
+import { createVideo, validateWorkflow, composeWorkflow, inspectWorkflow } from './index.js';
 import { setupSpeech } from './speech-model.js';
 import { neuralVoices } from './speech.js';
 import { writeFile } from 'node:fs/promises';
@@ -28,6 +28,7 @@ const help = `re-omed — local narrated browser walkthroughs
   re-omed run workflow.json [-o tutorial.mp4] [--headed] [--auth auth.json]
       [--work-dir DIRECTORY] [--resume]
   re-omed plan --url URL --event TEXT --context brief.json [-o draft.json]
+  re-omed inspect --url URL --goal "click Settings then click Save" [-o draft.json]
 
 Existing output files are never overwritten. Record and run perform real actions.
 Review workflows and use a demo account. Subtitles are embedded and saved as SRT.
@@ -37,7 +38,7 @@ No API key or hosted service is needed. Setup downloads public local models and 
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     output: { type: 'string', short: 'o' }, url: { type: 'string' }, event: { type: 'string' },
-    context: { type: 'string' }, model: { type: 'string' }, auth: { type: 'string' },
+    context: { type: 'string' }, model: { type: 'string' }, auth: { type: 'string' }, goal: { type: 'string' },
     'work-dir': { type: 'string' }, resume: { type: 'boolean' },
     'speech-only': { type: 'boolean' }, 'browser-only': { type: 'boolean' }, brief: { type: 'boolean' }, images: { type: 'boolean' },
     voice: { type: 'string' }, text: { type: 'string' },
@@ -89,8 +90,10 @@ try {
       values.output || (template === 'workflow' ? 'workflow.json' : 'brief.json'), constants.COPYFILE_EXCL);
     console.log('Template written. Set url and selectors for your application.');
   } else if (command === 'validate') {
-    validateWorkflow(JSON.parse(await readFile(file, 'utf8')));
-    console.log('Workflow is valid. Selectors are checked during execution.');
+    const workflow = validateWorkflow(JSON.parse(await readFile(file, 'utf8')));
+    console.log(workflow.draftReview && (!workflow.draftReview.approved || workflow.draftReview.unresolved.length)
+      ? 'Workflow structure is valid. Review and resolve the draft before rendering.'
+      : 'Workflow is valid. Selectors are checked during execution.');
   } else if (command === 'demo' && (!values.example || values.example === 'expense')) {
     if (values['work-dir'] || values.resume) throw new Error('The featured demo does not support resume. Use run or generate for resumable rendering.');
     const { renderExpenseDemo } = await import('../examples/expense-approval/render.mjs');
@@ -117,6 +120,12 @@ try {
   } else if (command === 'plan') {
     console.log(await plan({ ...values, output: values.output || 'draft.json', context: values.context ? await readFile(values.context, 'utf8') : '' }));
     console.log('Draft saved. Review every selector and action before running it.');
+  } else if (command === 'inspect') {
+    if (!values.url || !values.goal) throw new Error('inspect requires --url and --goal');
+    const draft = await inspectWorkflow({ url: values.url, goal: values.goal, headed: values.headed, storageState: values.auth });
+    const output = values.output || 'draft.json';
+    await writeFile(output, JSON.stringify(draft, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    console.log(`Draft saved: ${output}. Review selectors and unresolved controls before setting draftReview.approved to true.`);
   } else throw new Error(`Unknown command: ${command}. Use re-omed --help.`);
 } catch (error) {
   console.error(`re-omed: ${error.message}`);

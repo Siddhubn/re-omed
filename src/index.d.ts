@@ -16,8 +16,22 @@ export interface Workflow {
   speed?: number;
   viewport?: { width: number; height: number };
   mask?: string[];
+  draftReview?: { approved: boolean; unresolved: { clause: number; reason: string }[];
+    visibleControls?: number; hiddenControls?: number; navigation?: string };
   steps: Step[];
 }
+export interface InspectedControl {
+  role: string;
+  label: string;
+  visible: boolean;
+  sensitive: boolean;
+  selector?: string;
+}
+export function inspectPage(page: import('playwright').Page): Promise<InspectedControl[]>;
+export function draftFromInspection(input: { url: string; goal: string; controls: InspectedControl[];
+  viewport?: { width: number; height: number } }): Workflow;
+export function inspectWorkflow(input: { url: string; goal: string; headed?: boolean;
+  storageState?: string; viewport?: { width: number; height: number } }): Promise<Workflow>;
 export interface VideoOptions {
   output?: string;
   headed?: boolean;
