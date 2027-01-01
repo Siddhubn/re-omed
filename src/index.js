@@ -6,6 +6,7 @@ import { validateWorkflow, subtitles } from './workflow.js';
 import { captureStep } from './capture.js';
 import { narrate, prepareImage, renderSegment, stitch } from './media.js';
 import { renderIdentity, readRenderState, saveRenderState } from './render-state.js';
+import { redactError } from './diagnostics.js';
 export { validateWorkflow } from './workflow.js';
 export { composeWorkflow } from './compose.js';
 export { inspectPage, draftFromInspection, inspectWorkflow } from './inspect.js';
@@ -84,7 +85,7 @@ export async function createVideo(input, options = {}) {
         await rm(`${temporary}/${index}.wav`);
       } catch (error) {
         if (options.signal?.aborted) throw options.signal.reason;
-        throw new Error(`Step ${index + 1} (${step.action}) failed: ${error.message}`, { cause: error });
+        throw redactError(new Error(`Step ${index + 1} (${step.action}) failed: ${error.message}`, { cause: error }));
       }
     }
     options.signal?.throwIfAborted();
@@ -97,6 +98,8 @@ export async function createVideo(input, options = {}) {
     complete = true;
     return { video: output, subtitles: captionOutput, steps: segments.length,
       duration: segments.reduce((sum, s) => sum + s.duration, 0) };
+  } catch (error) {
+    throw redactError(error);
   } finally {
     options.signal?.removeEventListener('abort', stopBrowser);
     try { await browser?.close(); }

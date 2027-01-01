@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { writeFile } from 'node:fs/promises';
 import { validateWorkflow } from './workflow.js';
+import { redactError } from './diagnostics.js';
 
 /** Record ordinary main-frame forms. Review the workflow before replaying it. */
 export async function record(url, output, { storageState, headless = false, onReady } = {}) {
@@ -61,5 +62,6 @@ export async function record(url, output, { storageState, headless = false, onRe
     workflow.steps.push({ action: 'screenshot', narration: 'Here is the completed result.' });
     await writeFile(output, JSON.stringify(validateWorkflow(workflow), null, 2) + '\n', { flag: 'wx', mode: 0o600 });
     return output;
-  } finally { await browser.close(); }
+  } catch (error) { throw redactError(error); }
+  finally { await browser.close(); }
 }

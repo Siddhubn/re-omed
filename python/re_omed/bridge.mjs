@@ -2,8 +2,11 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
+let redactDiagnostic;
 try {
-  const engine = await import(new URL('./index.js', pathToFileURL(process.argv[2])).href);
+  const engineUrl = new URL('./index.js', pathToFileURL(process.argv[2]));
+  ({ redactDiagnostic } = await import(new URL('./diagnostics.js', engineUrl).href));
+  const engine = await import(engineUrl.href);
   process.stdin.setEncoding('utf8');
   let input = '';
   for await (const chunk of process.stdin) input += chunk;
@@ -28,6 +31,7 @@ try {
   } else throw new Error('Unknown operation');
   process.stdout.write(JSON.stringify({ protocol: 1, ok: true, result }) + '\n');
 } catch (error) {
-  process.stdout.write(JSON.stringify({ protocol: 1, ok: false, error: { message: error.message } }) + '\n');
+  process.stdout.write(JSON.stringify({ protocol: 1, ok: false,
+    error: { message: redactDiagnostic ? redactDiagnostic(error.message) : 'Local engine could not be loaded.' } }) + '\n');
   process.exitCode = 1;
 }
