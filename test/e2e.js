@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
-import { createVideo } from '../src/index.js';
+import { createVideo, inspectWorkflow } from '../src/index.js';
 import { ffmpegPath, narrate, wavDuration } from '../src/media.js';
 import { record } from '../src/record.js';
 import { installVoice } from '../src/voice-packs.js';
@@ -103,6 +103,38 @@ test('selector failure removes screenshots, audio and partial deliverables', { t
     workflow.steps = [workflow.steps[0], { action: 'click', selector: '#missing', narration: 'Missing.' }];
     await assert.rejects(createVideo(workflow, { output: join(root, 'failed.mp4'), tempRoot: root, timeout: 500 }), /Step 2/);
     assert.deepEqual(await readdir(root), []);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('failed browser navigation redacts credentials in API, CLI, and JSON bridge errors', { timeout: 30000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 're-omed-diagnostic-'));
+  const workflow = { title: 'Private URL', url: 'http://viewer:passphrase@127.0.0.1:1/private?access_token=secret-value',
+    speechEngine: 'espeak', voice: 'en-us', steps: [{ action: 'screenshot', narration: 'Show the page.' }] };
+  const assertSafe = message => {
+    for (const secret of ['viewer', 'passphrase', 'private', 'secret-value']) assert.ok(!message.includes(secret), message);
+    assert.match(message, /URL redacted/);
+  };
+  try {
+    await assert.rejects(createVideo(workflow, { output: join(root, 'api.mp4') }), error => {
+      assertSafe(String(error.stack)); return true;
+    });
+    const input = join(root, 'workflow.json');
+    await writeFile(input, JSON.stringify(workflow));
+    await assert.rejects(exec(process.execPath, ['src/cli.js', 'run', input, '-o', join(root, 'cli.mp4')]), error => {
+      assertSafe(error.stderr); return true;
+    });
+    const request = JSON.stringify({ protocol: 1, operation: 'render', workflow,
+      options: { output: join(root, 'bridge.mp4') } });
+    const bridge = spawnSync(process.execPath, ['python/re_omed/bridge.mjs', 'src/cli.js'],
+      { input: request, encoding: 'utf8', timeout: 30000 });
+    assert.equal(bridge.status, 1);
+    assertSafe(bridge.stdout);
+    await assert.rejects(inspectWorkflow({ url: workflow.url, goal: 'click Save' }), error => {
+      assertSafe(String(error.stack)); return true;
+    });
+    await assert.rejects(record(workflow.url, join(root, 'record.json'), { headless: true }), error => {
+      assertSafe(String(error.stack)); return true;
+    });
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 

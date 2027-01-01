@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { redactError } from './diagnostics.js';
 import { validateWorkflow } from './workflow.js';
 
 const verbs = /^(click|open|tap|press|choose|select|go to)\s+/i;
@@ -105,5 +106,6 @@ export async function inspectWorkflow({ url, goal, headed = false, storageState,
     draft.draftReview.hiddenControls = controls.filter(control => !control.visible && !control.sensitive).length;
     if (page.url() !== url) draft.draftReview.navigation = `Page navigated to ${page.url()} during inspection.`;
     return draft;
-  } finally { await browser.close(); }
+  } catch (error) { throw redactError(error); }
+  finally { await browser.close(); }
 }

@@ -12,6 +12,7 @@ import { narrate } from './media.js';
 import { run } from './media.js';
 import { record } from './record.js';
 import { plan } from './plan.js';
+import { redactDiagnostic } from './diagnostics.js';
 
 const help = `re-omed — local narrated browser walkthroughs
 
@@ -154,6 +155,6 @@ try {
     console.log(`Draft saved: ${output}. Review selectors and unresolved controls before setting draftReview.approved to true.`);
   } else throw new Error(`Unknown command: ${command}. Use re-omed --help.`);
 } catch (error) {
-  console.error(`re-omed: ${error.message}`);
+  console.error(`re-omed: ${redactDiagnostic(error.message)}`);
   if (process.exitCode !== 130) process.exitCode = 1;
 }
